@@ -1,0 +1,278 @@
+{% extends "base.html" %}
+
+{% block title %}Setor Saldo - Pixzuuu Bank{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div class="dashboard-header">
+        <h1 class="dashboard-title">
+            <i class="fas fa-plus-circle"></i>
+            Setor Saldo
+        </h1>
+        <p class="dashboard-subtitle">Tambah saldo Pixzuuu dengan berbagai metode pembayaran</p>
+        
+        <div style="margin-top: 1rem; background: rgba(255, 255, 255, 0.2); backdrop-filter: blur(10px); border-radius: 12px; padding: 1rem; display: inline-block;">
+            <i class="fas fa-wallet"></i>
+            Saldo Saat Ini: <strong>Rp {{ "{:,.0f}".format(user.balance) }}</strong>
+        </div>
+    </div>
+    
+    <!-- Deposit Methods -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 2rem; margin-bottom: 3rem;">
+        
+        <!-- Setor Tunai ATM -->
+        <div class="card">
+            <div style="text-align: center; padding: 2rem;">
+                <div style="background: linear-gradient(135deg, #48bb78 0%, #38a169 100%); width: 80px; height: 80px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem; box-shadow: 0 10px 25px rgba(72, 187, 120, 0.3);">
+                    <i class="fas fa-university" style="font-size: 2.5rem; color: white;"></i>
+                </div>
+                <h3 style="color: #2d3748; margin-bottom: 1rem;">Setor Tunai di ATM</h3>
+                <p style="color: #718096; margin-bottom: 2rem;">Setor uang tunai langsung di ATM Pixzuuu terdekat</p>
+                
+                <form method="POST" onsubmit="showDepositLoading(this)">
+                    <input type="hidden" name="method" value="cash_deposit">
+                    
+                    <div style="margin-bottom: 1.5rem;">
+                        <label style="display: block; margin-bottom: 0.5rem; font-weight: 600; color: #4a5568;">Pilih ATM</label>
+                        <select name="atm_id" required style="width: 100%; padding: 0.75rem; border: 2px solid #e2e8f0; border-radius: 8px; font-size: 1rem;">
+                            <option value="">-- Pilih Lokasi ATM --</option>
+                            {% for atm in atm_locations %}
+                            <option value="{{ atm.id }}">{{ atm.name }} - {{ atm.city }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <div style="margin-bottom: 1.5rem;">
+                        <label style="display: block; margin-bottom: 0.5rem; font-weight: 600; color: #4a5568;">Jumlah Setor</label>
+                        <input type="number" name="amount" required min="50000" step="50000" placeholder="Minimal Rp 50.000" 
+                               style="width: 100%; padding: 0.75rem; border: 2px solid #e2e8f0; border-radius: 8px; font-size: 1rem;">
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary" style="width: 100%; padding: 1rem; font-size: 1.1rem;">
+                        <i class="fas fa-money-bill-wave"></i>
+                        Setor Tunai
+                    </button>
+                </form>
+                
+                <div style="margin-top: 1rem; font-size: 0.9rem; color: #718096;">
+                    <i class="fas fa-info-circle"></i>
+                    Simulasi: Setor akan langsung masuk ke saldo
+                </div>
+            </div>
+        </div>
+        
+        <!-- Transfer Bank -->
+        <div class="card">
+            <div style="text-align: center; padding: 2rem;">
+                <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); width: 80px; height: 80px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem; box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);">
+                    <i class="fas fa-exchange-alt" style="font-size: 2.5rem; color: white;"></i>
+                </div>
+                <h3 style="color: #2d3748; margin-bottom: 1rem;">Transfer Bank</h3>
+                <p style="color: #718096; margin-bottom: 2rem;">Transfer dari bank lain ke rekening Pixzuuu</p>
+                
+                <form method="POST" onsubmit="showDepositLoading(this)">
+                    <input type="hidden" name="method" value="bank_transfer">
+                    
+                    <div style="margin-bottom: 1.5rem;">
+                        <label style="display: block; margin-bottom: 0.5rem; font-weight: 600; color: #4a5568;">Bank Asal</label>
+                        <select name="bank_name" required style="width: 100%; padding: 0.75rem; border: 2px solid #e2e8f0; border-radius: 8px; font-size: 1rem;">
+                            <option value="">-- Pilih Bank --</option>
+                            <option value="BCA">BCA</option>
+                            <option value="Mandiri">Bank Mandiri</option>
+                            <option value="BNI">BNI</option>
+                            <option value="BRI">BRI</option>
+                            <option value="CIMB">CIMB Niaga</option>
+                            <option value="Danamon">Danamon</option>
+                            <option value="Permata">Permata Bank</option>
+                        </select>
+                    </div>
+                    
+                    <div style="margin-bottom: 1.5rem;">
+                        <label style="display: block; margin-bottom: 0.5rem; font-weight: 600; color: #4a5568;">Nomor Rekening Asal</label>
+                        <input type="text" name="account_number" required placeholder="Contoh: 1234567890" 
+                               style="width: 100%; padding: 0.75rem; border: 2px solid #e2e8f0; border-radius: 8px; font-size: 1rem;">
+                    </div>
+                    
+                    <div style="margin-bottom: 1.5rem;">
+                        <label style="display: block; margin-bottom: 0.5rem; font-weight: 600; color: #4a5568;">Jumlah Transfer</label>
+                        <input type="number" name="amount" required min="100000" step="10000" placeholder="Minimal Rp 100.000" 
+                               style="width: 100%; padding: 0.75rem; border: 2px solid #e2e8f0; border-radius: 8px; font-size: 1rem;">
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary" style="width: 100%; padding: 1rem; font-size: 1.1rem;">
+                        <i class="fas fa-paper-plane"></i>
+                        Buat Permintaan Transfer
+                    </button>
+                </form>
+                
+                <div style="margin-top: 1rem; font-size: 0.9rem; color: #718096;">
+                    <i class="fas fa-info-circle"></i>
+                    Akan mendapat kode referensi untuk konfirmasi
+                </div>
+            </div>
+        </div>
+        
+        <!-- E-Wallet -->
+        <div class="card">
+            <div style="text-align: center; padding: 2rem;">
+                <div style="background: linear-gradient(135deg, #ed8936 0%, #dd6b20 100%); width: 80px; height: 80px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem; box-shadow: 0 10px 25px rgba(237, 137, 54, 0.3);">
+                    <i class="fas fa-mobile-alt" style="font-size: 2.5rem; color: white;"></i>
+                </div>
+                <h3 style="color: #2d3748; margin-bottom: 1rem;">E-Wallet</h3>
+                <p style="color: #718096; margin-bottom: 2rem;">Top-up menggunakan dompet digital favorit</p>
+                
+                <form method="POST" onsubmit="showDepositLoading(this)">
+                    <input type="hidden" name="method" value="ewallet">
+                    
+                    <div style="margin-bottom: 1.5rem;">
+                        <label style="display: block; margin-bottom: 0.5rem; font-weight: 600; color: #4a5568;">Pilih E-Wallet</label>
+                        <select name="ewallet_type" required style="width: 100%; padding: 0.75rem; border: 2px solid #e2e8f0; border-radius: 8px; font-size: 1rem;">
+                            <option value="">-- Pilih E-Wallet --</option>
+                            <option value="GoPay">GoPay</option>
+                            <option value="OVO">OVO</option>
+                            <option value="DANA">DANA</option>
+                            <option value="LinkAja">LinkAja</option>
+                            <option value="ShopeePay">ShopeePay</option>
+                        </select>
+                    </div>
+                    
+                    <div style="margin-bottom: 1.5rem;">
+                        <label style="display: block; margin-bottom: 0.5rem; font-weight: 600; color: #4a5568;">Jumlah Top-up</label>
+                        <input type="number" name="amount" required min="20000" step="5000" placeholder="Minimal Rp 20.000" 
+                               style="width: 100%; padding: 0.75rem; border: 2px solid #e2e8f0; border-radius: 8px; font-size: 1rem;">
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary" style="width: 100%; padding: 1rem; font-size: 1.1rem;">
+                        <i class="fas fa-wallet"></i>
+                        Top-up via E-Wallet
+                    </button>
+                </form>
+                
+                <div style="margin-top: 1rem; font-size: 0.9rem; color: #718096;">
+                    <i class="fas fa-info-circle"></i>
+                    Cashback 2% untuk top-up pertama
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Quick Amount Buttons -->
+    <div class="card">
+        <h3 class="card-title">
+            <i class="fas fa-zap"></i>
+            Nominal Cepat
+        </h3>
+        <div style="display: flex; gap: 1rem; flex-wrap: wrap; margin-top: 1rem;">
+            <button onclick="setQuickAmount(100000)" class="btn" style="background: rgba(102, 126, 234, 0.1); color: #667eea; border: 1px solid rgba(102, 126, 234, 0.2);">
+                Rp 100.000
+            </button>
+            <button onclick="setQuickAmount(250000)" class="btn" style="background: rgba(102, 126, 234, 0.1); color: #667eea; border: 1px solid rgba(102, 126, 234, 0.2);">
+                Rp 250.000
+            </button>
+            <button onclick="setQuickAmount(500000)" class="btn" style="background: rgba(102, 126, 234, 0.1); color: #667eea; border: 1px solid rgba(102, 126, 234, 0.2);">
+                Rp 500.000
+            </button>
+            <button onclick="setQuickAmount(1000000)" class="btn" style="background: rgba(102, 126, 234, 0.1); color: #667eea; border: 1px solid rgba(102, 126, 234, 0.2);">
+                Rp 1.000.000
+            </button>
+            <button onclick="setQuickAmount(2000000)" class="btn" style="background: rgba(102, 126, 234, 0.1); color: #667eea; border: 1px solid rgba(102, 126, 234, 0.2);">
+                Rp 2.000.000
+            </button>
+        </div>
+    </div>
+    
+    <!-- Back Button -->
+    <div style="text-align: center; margin-top: 2rem;">
+        <a href="{{ url_for('banking') }}" class="btn btn-secondary" style="background: rgba(255, 255, 255, 0.2); color: white; text-decoration: none;">
+            <i class="fas fa-arrow-left"></i>
+            Kembali ke Banking
+        </a>
+    </div>
+</div>
+
+<script>
+function setQuickAmount(amount) {
+    const amountInputs = document.querySelectorAll('input[name="amount"]');
+    amountInputs.forEach(input => {
+        input.value = amount;
+    });
+    
+    // Highlight the clicked button
+    const buttons = document.querySelectorAll('button[onclick^="setQuickAmount"]');
+    buttons.forEach(btn => btn.style.background = 'rgba(102, 126, 234, 0.1)');
+    event.target.style.background = 'rgba(102, 126, 234, 0.3)';
+}
+
+function showDepositLoading(form) {
+    const submitBtn = form.querySelector('button[type="submit"]');
+    const originalText = submitBtn.innerHTML;
+    
+    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Memproses...';
+    submitBtn.disabled = true;
+    
+    // Simulate processing time
+    setTimeout(() => {
+        submitBtn.innerHTML = originalText;
+        submitBtn.disabled = false;
+    }, 3000);
+}
+
+// Format number inputs
+document.addEventListener('DOMContentLoaded', function() {
+    const numberInputs = document.querySelectorAll('input[type="number"]');
+    
+    numberInputs.forEach(input => {
+        input.addEventListener('input', function() {
+            // Remove non-numeric characters
+            let value = this.value.replace(/[^0-9]/g, '');
+            this.value = value;
+        });
+        
+        input.addEventListener('blur', function() {
+            const value = parseInt(this.value);
+            if (!isNaN(value)) {
+                this.value = value.toLocaleString('id-ID');
+            }
+        });
+        
+        input.addEventListener('focus', function() {
+            this.value = this.value.replace(/[^0-9]/g, '');
+        });
+    });
+});
+</script>
+
+<style>
+.card {
+    transition: all 0.3s ease;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);
+}
+
+.btn {
+    transition: all 0.3s ease;
+}
+
+.btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+}
+
+@media (max-width: 768px) {
+    .dashboard-container {
+        padding: 0 1rem;
+    }
+    
+    .card {
+        margin-bottom: 1rem;
+    }
+    
+    .btn {
+        margin-bottom: 0.5rem;
+    }
+}
+</style>
+{% endblock %}

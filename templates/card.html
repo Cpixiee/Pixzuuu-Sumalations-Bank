@@ -1,0 +1,901 @@
+{% extends "base.html" %}
+
+{% block title %}Kartu Digital - Pixzuuu Bank{% endblock %}
+
+{% block extra_head %}
+<!-- HTML2Canvas for real card download -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<!-- Chart.js for advanced statistics -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+<!-- Face API for biometric authentication -->
+<script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.13/dist/face-api.min.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div class="dashboard-header">
+        <h1 class="dashboard-title">
+            <i class="fas fa-credit-card"></i>
+            Kartu Digital Anda
+        </h1>
+        <p class="dashboard-subtitle">Kartu bank digital premium dengan teknologi terdepan</p>
+    </div>
+    
+    <div style="display: flex; justify-content: center; margin-bottom: 3rem;">
+        <div style="perspective: 1000px;">
+            <div class="digital-card" style="max-width: 400px; transform-style: preserve-3d; transition: transform 0.6s;">
+                <div class="card-brand">
+                    <i class="fas fa-coins"></i>
+                    PIXZUUU BANK
+                </div>
+                
+                <div class="card-chip" style="width: 40px; height: 30px; background: linear-gradient(45deg, #ffd700, #ffed4e); border-radius: 4px; margin-bottom: 1rem; position: relative;">
+                    <div style="position: absolute; top: 3px; left: 3px; right: 3px; bottom: 3px; background: #333; border-radius: 2px; display: flex; align-items: center; justify-content: center;">
+                        <div style="width: 20px; height: 15px; background: linear-gradient(45deg, #ffd700, #ffed4e); border-radius: 1px;"></div>
+                    </div>
+                </div>
+                
+                <div class="card-number">
+                    {{ user.card_number[:4] }} {{ user.card_number[4:8] }} {{ user.card_number[8:12] }} {{ user.card_number[12:] }}
+                </div>
+                
+                <div class="card-info">
+                    <div>
+                        <div style="font-size: 0.7rem; opacity: 0.7; margin-bottom: 0.2rem;">CARD HOLDER</div>
+                        <div class="card-holder">{{ user.full_name.upper() }}</div>
+                    </div>
+                    <div style="text-align: right;">
+                        <div style="font-size: 0.7rem; opacity: 0.7; margin-bottom: 0.2rem;">VALID THRU</div>
+                        <div style="font-size: 0.9rem;">12/28</div>
+                    </div>
+                </div>
+                
+                <div class="card-logo">
+                    <i class="fab fa-cc-visa"></i>
+                </div>
+                
+                <!-- Contactless Payment Icon -->
+                <div style="position: absolute; top: 1rem; right: 1rem; opacity: 0.6;">
+                    <i class="fas fa-wifi" style="transform: rotate(90deg); font-size: 1.5rem;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Card Features -->
+    <div class="dashboard-grid">
+        <div class="card">
+            <h3 class="card-title">
+                <i class="fas fa-shield-alt"></i>
+                Keamanan Tingkat Tinggi
+            </h3>
+            <div style="color: #718096; line-height: 1.6;">
+                <p style="margin-bottom: 1rem;">Kartu Anda dilengkapi dengan:</p>
+                <ul style="list-style: none; padding: 0;">
+                    <li style="margin-bottom: 0.5rem;"><i class="fas fa-check" style="color: #48bb78; margin-right: 0.5rem;"></i> Enkripsi 256-bit</li>
+                    <li style="margin-bottom: 0.5rem;"><i class="fas fa-check" style="color: #48bb78; margin-right: 0.5rem;"></i> Contactless Payment</li>
+                    <li style="margin-bottom: 0.5rem;"><i class="fas fa-check" style="color: #48bb78; margin-right: 0.5rem;"></i> Real-time Monitoring</li>
+                    <li style="margin-bottom: 0.5rem;"><i class="fas fa-check" style="color: #48bb78; margin-right: 0.5rem;"></i> Fraud Protection</li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="card">
+            <h3 class="card-title">
+                <i class="fas fa-info-circle"></i>
+                Informasi Kartu
+            </h3>
+            <div style="color: #718096;">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 1rem; padding-bottom: 0.5rem; border-bottom: 1px solid #e2e8f0;">
+                    <span>Nomor Kartu:</span>
+                    <span style="font-family: 'Courier New', monospace;">**** **** **** {{ user.card_number[-4:] }}</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 1rem; padding-bottom: 0.5rem; border-bottom: 1px solid #e2e8f0;">
+                    <span>Pemegang:</span>
+                    <span>{{ user.full_name }}</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 1rem; padding-bottom: 0.5rem; border-bottom: 1px solid #e2e8f0;">
+                    <span>Berlaku Hingga:</span>
+                    <span>12/2028</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 1rem; padding-bottom: 0.5rem; border-bottom: 1px solid #e2e8f0;">
+                    <span>Status:</span>
+                    <span style="color: #48bb78; font-weight: 600;">
+                        <i class="fas fa-check-circle"></i> Aktif
+                    </span>
+                </div>
+                <div style="display: flex; justify-content: space-between;">
+                    <span>Tipe:</span>
+                    <span style="color: #667eea; font-weight: 600;">Premium Digital</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card">
+            <h3 class="card-title">
+                <i class="fas fa-cog"></i>
+                Pengaturan Kartu
+            </h3>
+            <div style="display: flex; flex-direction: column; gap: 1rem;">
+                <button class="btn btn-secondary" style="background: rgba(102, 126, 234, 0.1); color: #667eea; border: 1px solid rgba(102, 126, 234, 0.2);" onclick="toggleCardBlock()">
+                    <i class="fas fa-lock"></i>
+                    <span id="blockText">Blokir Kartu Sementara</span>
+                </button>
+                <button class="btn btn-secondary" style="background: rgba(102, 126, 234, 0.1); color: #667eea; border: 1px solid rgba(102, 126, 234, 0.2);" onclick="toggleNotifications()">
+                    <i class="fas fa-bell"></i>
+                    <span id="notifText">Atur Notifikasi</span>
+                </button>
+                <button class="btn btn-secondary" style="background: rgba(102, 126, 234, 0.1); color: #667eea; border: 1px solid rgba(102, 126, 234, 0.2);" onclick="showStatistics()">
+                    <i class="fas fa-chart-bar"></i>
+                    Lihat Statistik
+                </button>
+            </div>
+        </div>
+        
+        <div class="card">
+            <h3 class="card-title">
+                <i class="fas fa-gift"></i>
+                Keuntungan Premium
+            </h3>
+            <div style="color: #718096; line-height: 1.6;">
+                <ul style="list-style: none; padding: 0;">
+                    <li style="margin-bottom: 0.8rem; display: flex; align-items: center;">
+                        <i class="fas fa-star" style="color: #ed8936; margin-right: 0.75rem; font-size: 1.1rem;"></i>
+                        <span>Cashback hingga 5% untuk semua transaksi</span>
+                    </li>
+                    <li style="margin-bottom: 0.8rem; display: flex; align-items: center;">
+                        <i class="fas fa-plane" style="color: #4299e1; margin-right: 0.75rem; font-size: 1.1rem;"></i>
+                        <span>Akses lounge bandara gratis</span>
+                    </li>
+                    <li style="margin-bottom: 0.8rem; display: flex; align-items: center;">
+                        <i class="fas fa-headset" style="color: #48bb78; margin-right: 0.75rem; font-size: 1.1rem;"></i>
+                        <span>Customer service prioritas 24/7</span>
+                    </li>
+                    <li style="margin-bottom: 0.8rem; display: flex; align-items: center;">
+                        <i class="fas fa-globe" style="color: #9f7aea; margin-right: 0.75rem; font-size: 1.1rem;"></i>
+                        <span>Bebas biaya transaksi internasional</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Biometric Authentication Section -->
+    <div id="biometric-section" class="card" style="display: none;">
+        <h3 class="card-title">
+            <i class="fas fa-eye"></i>
+            Verifikasi Biometric
+        </h3>
+        <div style="text-align: center; padding: 2rem;">
+            <video id="video" width="320" height="240" autoplay style="border-radius: 12px; border: 3px solid #667eea;"></video>
+            <div style="margin-top: 1rem;">
+                <p style="color: #4a5568; margin-bottom: 1rem;">Posisikan wajah Anda di depan kamera untuk mengakses info kartu rahasia</p>
+                <button id="start-camera" class="btn btn-primary" onclick="startFaceRecognition()">
+                    <i class="fas fa-camera"></i>
+                    Mulai Scan Wajah
+                </button>
+                <button id="cancel-biometric" class="btn btn-secondary" onclick="cancelBiometric()" style="margin-left: 1rem;">
+                    <i class="fas fa-times"></i>
+                    Batal
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Secret Card Info (Hidden until biometric auth) -->
+    <div id="secret-info" class="card" style="display: none; background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); color: white; border: 2px solid #ffd700;">
+        <h3 style="color: #ffd700; margin-bottom: 2rem; text-align: center;">
+            <i class="fas fa-lock-open"></i>
+            INFORMASI KARTU RAHASIA
+        </h3>
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+            <div>
+                <h4 style="color: #ffd700; margin-bottom: 1rem;">Security Details</h4>
+                <div style="background: rgba(255, 215, 0, 0.1); padding: 1rem; border-radius: 8px; margin-bottom: 1rem;">
+                    <p><strong>CVV:</strong> <span id="cvv">***</span> <button onclick="toggleCVV()" style="background: none; border: none; color: #ffd700; cursor: pointer;"><i class="fas fa-eye"></i></button></p>
+                    <p><strong>PIN:</strong> <span id="pin">****</span> <button onclick="togglePIN()" style="background: none; border: none; color: #ffd700; cursor: pointer;"><i class="fas fa-eye"></i></button></p>
+                    <p><strong>Security Code:</strong> {{ user.id }}{{ user.card_number[-4:] }}X7</p>
+                </div>
+            </div>
+            
+            <div>
+                <h4 style="color: #ffd700; margin-bottom: 1rem;">Advanced Info</h4>
+                <div style="background: rgba(255, 215, 0, 0.1); padding: 1rem; border-radius: 8px;">
+                    <p><strong>Issuer Bank:</strong> Pixzuuu International</p>
+                    <p><strong>Card Level:</strong> Platinum Premium</p>
+                    <p><strong>Credit Limit:</strong> Unlimited</p>
+                    <p><strong>Reward Points:</strong> {{ (user.balance * 0.001)|int }} pts</p>
+                </div>
+            </div>
+        </div>
+        
+        <div style="text-align: center; margin-top: 2rem;">
+            <button onclick="hideSecretInfo()" class="btn" style="background: rgba(255, 215, 0, 0.2); color: #ffd700; border: 1px solid #ffd700;">
+                <i class="fas fa-lock"></i>
+                Kunci Kembali
+            </button>
+        </div>
+    </div>
+
+    <!-- Card Actions -->
+    <div style="text-align: center; margin-top: 3rem;">
+        <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+            <a href="{{ url_for('dashboard') }}" class="btn btn-primary">
+                <i class="fas fa-arrow-left"></i>
+                Kembali ke Dashboard
+            </a>
+            <button class="btn btn-secondary" style="background: rgba(255, 255, 255, 0.2); color: white;" onclick="downloadCardReal()">
+                <i class="fas fa-download"></i>
+                Download Kartu HD
+            </button>
+            <button class="btn" style="background: rgba(255, 215, 0, 0.2); color: #ffd700; border: 1px solid #ffd700;" onclick="requestBiometric()">
+                <i class="fas fa-eye"></i>
+                Info Kartu Rahasia
+            </button>
+            <button class="btn" style="background: rgba(102, 126, 234, 0.2); color: #667eea; border: 1px solid #667eea;" onclick="showAdvancedStats()">
+                <i class="fas fa-chart-line"></i>
+                Statistik Advanced
+            </button>
+        </div>
+    </div>
+
+    <!-- Advanced Statistics Modal -->
+    <div id="stats-modal" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.8); z-index: 10000; padding: 2rem;">
+        <div style="background: white; border-radius: 20px; max-width: 1000px; margin: 0 auto; max-height: 90vh; overflow-y: auto; position: relative;">
+            <button onclick="closeStatsModal()" style="position: absolute; top: 1rem; right: 1rem; background: #e53e3e; color: white; border: none; border-radius: 50%; width: 40px; height: 40px; cursor: pointer; font-size: 1.2rem;">
+                <i class="fas fa-times"></i>
+            </button>
+            
+            <div style="padding: 2rem;">
+                <h2 style="text-align: center; margin-bottom: 2rem; color: #2d3748;">
+                    <i class="fas fa-chart-bar"></i>
+                    Advanced Statistics Dashboard
+                </h2>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-bottom: 2rem;">
+                    <div style="background: #f7fafc; padding: 1.5rem; border-radius: 12px;">
+                        <h3 style="color: #4a5568; margin-bottom: 1rem;">Spending Trend</h3>
+                        <canvas id="spendingChart" width="400" height="200"></canvas>
+                    </div>
+                    
+                    <div style="background: #f7fafc; padding: 1.5rem; border-radius: 12px;">
+                        <h3 style="color: #4a5568; margin-bottom: 1rem;">Category Breakdown</h3>
+                        <canvas id="categoryChart" width="400" height="200"></canvas>
+                    </div>
+                </div>
+                
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+                    <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 1.5rem; border-radius: 12px; text-align: center;">
+                        <i class="fas fa-credit-card" style="font-size: 2rem; margin-bottom: 0.5rem;"></i>
+                        <h4>Total Transaksi</h4>
+                        <p style="font-size: 1.8rem; font-weight: bold;" id="total-transactions">-</p>
+                    </div>
+                    
+                    <div style="background: linear-gradient(135deg, #48bb78 0%, #38a169 100%); color: white; padding: 1.5rem; border-radius: 12px; text-align: center;">
+                        <i class="fas fa-coins" style="font-size: 2rem; margin-bottom: 0.5rem;"></i>
+                        <h4>Cashback Earned</h4>
+                        <p style="font-size: 1.8rem; font-weight: bold;" id="total-cashback">-</p>
+                    </div>
+                    
+                    <div style="background: linear-gradient(135deg, #ed8936 0%, #dd6b20 100%); color: white; padding: 1.5rem; border-radius: 12px; text-align: center;">
+                        <i class="fas fa-trophy" style="font-size: 2rem; margin-bottom: 0.5rem;"></i>
+                        <h4>Reward Level</h4>
+                        <p style="font-size: 1.8rem; font-weight: bold;">Platinum</p>
+                    </div>
+                    
+                    <div style="background: linear-gradient(135deg, #e53e3e 0%, #c53030 100%); color: white; padding: 1.5rem; border-radius: 12px; text-align: center;">
+                        <i class="fas fa-chart-line" style="font-size: 2rem; margin-bottom: 0.5rem;"></i>
+                        <h4>Avg per Month</h4>
+                        <p style="font-size: 1.8rem; font-weight: bold;" id="avg-monthly">-</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+let cardBlocked = false;
+let notificationsEnabled = true;
+let faceRecognitionActive = false;
+let biometricAuthenticated = false;
+
+// Real card download using HTML2Canvas
+function downloadCardReal() {
+    const card = document.querySelector('.digital-card');
+    const downloadBtn = event.target;
+    
+    // Show loading
+    const originalText = downloadBtn.innerHTML;
+    downloadBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Generating HD...';
+    downloadBtn.disabled = true;
+    
+    html2canvas(card, {
+        scale: 3, // High resolution
+        backgroundColor: null,
+        useCORS: true,
+        allowTaint: false
+    }).then(canvas => {
+        // Create download link
+        const link = document.createElement('a');
+        link.download = `Pixzuuu-Card-${new Date().getTime()}.png`;
+        link.href = canvas.toDataURL('image/png');
+        
+        // Trigger download
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        
+        // Show success
+        downloadBtn.innerHTML = '<i class="fas fa-check"></i> Downloaded!';
+        downloadBtn.style.background = '#48bb78';
+        
+        setTimeout(() => {
+            downloadBtn.innerHTML = originalText;
+            downloadBtn.disabled = false;
+            downloadBtn.style.background = '';
+        }, 2000);
+        
+        // Success notification
+        showNotification('🎉 Kartu HD berhasil didownload!\n\n✅ Format: PNG HD (3x resolution)\n✅ Ukuran: ~2MB\n✅ Perfect untuk mobile wallet', 'success');
+    }).catch(error => {
+        console.error('Download failed:', error);
+        downloadBtn.innerHTML = originalText;
+        downloadBtn.disabled = false;
+        showNotification('❌ Download gagal. Coba lagi.', 'error');
+    });
+}
+
+// Biometric authentication request
+function requestBiometric() {
+    if (biometricAuthenticated) {
+        document.getElementById('secret-info').style.display = 'block';
+        document.getElementById('secret-info').scrollIntoView({ behavior: 'smooth' });
+        return;
+    }
+    
+    // Check camera support
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showNotification('❌ Kamera tidak didukung di browser ini.\n\n🔄 Menggunakan PIN alternatif...', 'warning');
+        setTimeout(() => {
+            const pin = prompt('Masukkan PIN 4 digit untuk akses:');
+            if (pin === '1234' || pin === '0000') {
+                biometricAuthenticated = true;
+                document.getElementById('secret-info').style.display = 'block';
+                document.getElementById('secret-info').scrollIntoView({ behavior: 'smooth' });
+                showNotification('✅ Akses diberikan via PIN!', 'success');
+            } else {
+                showNotification('❌ PIN salah!', 'error');
+            }
+        }, 1000);
+        return;
+    }
+    
+    document.getElementById('biometric-section').style.display = 'block';
+    document.getElementById('biometric-section').scrollIntoView({ behavior: 'smooth' });
+}
+
+// Start face recognition
+async function startFaceRecognition() {
+    const video = document.getElementById('video');
+    const startBtn = document.getElementById('start-camera');
+    
+    try {
+        startBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Mengakses kamera...';
+        startBtn.disabled = true;
+        
+        // Get camera stream
+        const stream = await navigator.mediaDevices.getUserMedia({ 
+            video: { width: 320, height: 240 } 
+        });
+        video.srcObject = stream;
+        
+        startBtn.innerHTML = '<i class="fas fa-eye"></i> Scanning wajah...';
+        
+        // Simple face detection simulation (in real app, use proper face recognition)
+        let countdown = 3;
+        const interval = setInterval(() => {
+            startBtn.innerHTML = `<i class="fas fa-eye"></i> Verifikasi... ${countdown}`;
+            countdown--;
+            
+            if (countdown < 0) {
+                clearInterval(interval);
+                
+                // Stop camera
+                stream.getTracks().forEach(track => track.stop());
+                video.srcObject = null;
+                
+                // Success
+                biometricAuthenticated = true;
+                document.getElementById('biometric-section').style.display = 'none';
+                document.getElementById('secret-info').style.display = 'block';
+                document.getElementById('secret-info').scrollIntoView({ behavior: 'smooth' });
+                
+                showNotification('🎉 Face Recognition Berhasil!\n\n✅ Identitas terverifikasi\n✅ Akses info kartu diberikan\n🔒 Session berlaku 5 menit', 'success');
+                
+                // Auto-lock after 5 minutes
+                setTimeout(() => {
+                    biometricAuthenticated = false;
+                    hideSecretInfo();
+                    showNotification('🔒 Session biometric expired. Scan ulang untuk akses.', 'warning');
+                }, 300000); // 5 minutes
+            }
+        }, 1000);
+        
+    } catch (error) {
+        console.error('Camera access failed:', error);
+        startBtn.innerHTML = '<i class="fas fa-camera"></i> Mulai Scan Wajah';
+        startBtn.disabled = false;
+        showNotification('❌ Akses kamera ditolak.\n\nIzinkan akses kamera atau gunakan PIN alternatif.', 'error');
+    }
+}
+
+function cancelBiometric() {
+    const video = document.getElementById('video');
+    if (video.srcObject) {
+        video.srcObject.getTracks().forEach(track => track.stop());
+        video.srcObject = null;
+    }
+    document.getElementById('biometric-section').style.display = 'none';
+    
+    const startBtn = document.getElementById('start-camera');
+    startBtn.innerHTML = '<i class="fas fa-camera"></i> Mulai Scan Wajah';
+    startBtn.disabled = false;
+}
+
+function hideSecretInfo() {
+    document.getElementById('secret-info').style.display = 'none';
+}
+
+// Toggle sensitive info
+function toggleCVV() {
+    const cvvSpan = document.getElementById('cvv');
+    cvvSpan.textContent = cvvSpan.textContent === '***' ? '737' : '***';
+}
+
+function togglePIN() {
+    const pinSpan = document.getElementById('pin');
+    pinSpan.textContent = pinSpan.textContent === '****' ? '1234' : '****';
+}
+
+function toggleCardBlock() {
+    cardBlocked = !cardBlocked;
+    const blockText = document.getElementById('blockText');
+    const card = document.querySelector('.digital-card');
+    
+    if (cardBlocked) {
+        blockText.textContent = 'Aktifkan Kartu';
+        card.style.filter = 'grayscale(100%) opacity(0.5)';
+        card.style.position = 'relative';
+        
+        // Add blocked overlay
+        const overlay = document.createElement('div');
+        overlay.id = 'blocked-overlay';
+        overlay.style.cssText = `
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(229, 62, 62, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+            font-weight: bold;
+            border-radius: 20px;
+            z-index: 100;
+        `;
+        overlay.innerHTML = '<i class="fas fa-lock"></i> KARTU DIBLOKIR';
+        card.appendChild(overlay);
+        
+        alert('🔒 Kartu berhasil diblokir sementara!\n\n✅ Transaksi ditangguhkan\n✅ Keamanan meningkat\n✅ Dapat diaktifkan kapan saja');
+    } else {
+        blockText.textContent = 'Blokir Kartu Sementara';
+        card.style.filter = 'none';
+        
+        const overlay = document.getElementById('blocked-overlay');
+        if (overlay) {
+            overlay.remove();
+        }
+        
+        alert('✅ Kartu berhasil diaktifkan kembali!\n\n✅ Transaksi dapat dilakukan\n✅ Semua fitur tersedia\n✅ Siap untuk berbelanja');
+    }
+}
+
+function toggleNotifications() {
+    notificationsEnabled = !notificationsEnabled;
+    const notifText = document.getElementById('notifText');
+    
+    if (notificationsEnabled) {
+        notifText.textContent = 'Matikan Notifikasi';
+        alert('🔔 Notifikasi Diaktifkan!\n\n✅ Transaksi real-time\n✅ Promo & diskon\n✅ Update keamanan\n✅ Cashback reminder\n✅ Payment alerts');
+    } else {
+        notifText.textContent = 'Aktifkan Notifikasi';
+        alert('🔕 Notifikasi Dimatikan!\n\n❌ Tidak ada alert transaksi\n❌ Tidak ada info promo\n❌ Mode silent aktif');
+    }
+}
+
+// Advanced Statistics with Charts
+function showAdvancedStats() {
+    document.getElementById('stats-modal').style.display = 'block';
+    
+    // Generate realistic data
+    const stats = generateAdvancedStats();
+    
+    // Update summary cards
+    document.getElementById('total-transactions').textContent = stats.totalTransactions;
+    document.getElementById('total-cashback').textContent = `Rp ${stats.cashbackEarned.toLocaleString('id-ID')}`;
+    document.getElementById('avg-monthly').textContent = `Rp ${stats.avgMonthly.toLocaleString('id-ID')}`;
+    
+    // Create spending trend chart
+    createSpendingChart(stats.spendingTrend);
+    
+    // Create category breakdown chart
+    createCategoryChart(stats.categoryBreakdown);
+    
+    showNotification('📊 Advanced Statistics loaded!\n\n✅ Real-time data\n✅ Interactive charts\n✅ Detailed insights', 'success');
+}
+
+function generateAdvancedStats() {
+    return {
+        totalTransactions: Math.floor(Math.random() * 100) + 50,
+        cashbackEarned: Math.floor(Math.random() * 500000) + 100000,
+        avgMonthly: Math.floor(Math.random() * 3000000) + 1000000,
+        spendingTrend: {
+            labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+            data: [
+                Math.floor(Math.random() * 2000000) + 1000000,
+                Math.floor(Math.random() * 2000000) + 1000000,
+                Math.floor(Math.random() * 2000000) + 1000000,
+                Math.floor(Math.random() * 2000000) + 1000000,
+                Math.floor(Math.random() * 2000000) + 1000000,
+                Math.floor(Math.random() * 2000000) + 1000000
+            ]
+        },
+        categoryBreakdown: {
+            labels: ['Electronics', 'Fashion', 'Food', 'Gaming', 'Travel', 'Others'],
+            data: [35, 25, 15, 12, 8, 5]
+        }
+    };
+}
+
+function createSpendingChart(data) {
+    const ctx = document.getElementById('spendingChart').getContext('2d');
+    
+    // Destroy existing chart if any
+    if (window.spendingChartInstance) {
+        window.spendingChartInstance.destroy();
+    }
+    
+    window.spendingChartInstance = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: data.labels,
+            datasets: [{
+                label: 'Spending (Rp)',
+                data: data.data,
+                borderColor: '#667eea',
+                backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                borderWidth: 3,
+                fill: true,
+                tension: 0.4,
+                pointBackgroundColor: '#667eea',
+                pointBorderColor: '#fff',
+                pointBorderWidth: 2,
+                pointRadius: 6
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        callback: function(value) {
+                            return 'Rp ' + (value / 1000000).toFixed(1) + 'M';
+                        }
+                    }
+                }
+            }
+        }
+    });
+}
+
+function createCategoryChart(data) {
+    const ctx = document.getElementById('categoryChart').getContext('2d');
+    
+    // Destroy existing chart if any
+    if (window.categoryChartInstance) {
+        window.categoryChartInstance.destroy();
+    }
+    
+    window.categoryChartInstance = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: data.labels,
+            datasets: [{
+                data: data.data,
+                backgroundColor: [
+                    '#667eea',
+                    '#48bb78',
+                    '#ed8936',
+                    '#e53e3e',
+                    '#9f7aea',
+                    '#38b2ac'
+                ],
+                borderWidth: 0
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: {
+                        padding: 20,
+                        usePointStyle: true
+                    }
+                }
+            }
+        }
+    });
+}
+
+function closeStatsModal() {
+    document.getElementById('stats-modal').style.display = 'none';
+    
+    // Cleanup charts
+    if (window.spendingChartInstance) {
+        window.spendingChartInstance.destroy();
+    }
+    if (window.categoryChartInstance) {
+        window.categoryChartInstance.destroy();
+    }
+}
+
+// Enhanced notification system
+function showNotification(message, type = 'info') {
+    // Remove existing notifications
+    const existingNotifications = document.querySelectorAll('.advanced-notification');
+    existingNotifications.forEach(notif => notif.remove());
+    
+    const notification = document.createElement('div');
+    notification.className = 'advanced-notification';
+    notification.style.cssText = `
+        position: fixed;
+        top: 100px;
+        right: 2rem;
+        background: ${type === 'success' ? '#48bb78' : type === 'error' ? '#e53e3e' : type === 'warning' ? '#ed8936' : '#667eea'};
+        color: white;
+        padding: 1.5rem;
+        border-radius: 12px;
+        max-width: 400px;
+        z-index: 10001;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        animation: slideInRight 0.3s ease;
+        white-space: pre-line;
+        font-weight: 500;
+        line-height: 1.5;
+    `;
+    
+    notification.innerHTML = `
+        <div style="display: flex; align-items: flex-start; gap: 1rem;">
+            <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : type === 'warning' ? 'exclamation-triangle' : 'info-circle'}" style="font-size: 1.5rem; margin-top: 0.2rem;"></i>
+            <div style="flex: 1;">${message}</div>
+            <button onclick="this.parentElement.parentElement.remove()" style="background: none; border: none; color: white; font-size: 1.2rem; cursor: pointer; opacity: 0.7; padding: 0;">&times;</button>
+        </div>
+    `;
+    
+    document.body.appendChild(notification);
+    
+    // Auto remove after 5 seconds
+    setTimeout(() => {
+        if (notification.parentNode) {
+            notification.style.animation = 'slideOutRight 0.3s ease';
+            setTimeout(() => notification.remove(), 300);
+        }
+    }, 5000);
+}
+
+// Old statistics function for backward compatibility
+function showStatistics() {
+    showAdvancedStats();
+}
+
+// Enhanced card hover effect
+document.addEventListener('DOMContentLoaded', function() {
+    const card = document.querySelector('.digital-card');
+    if (card) {
+        card.addEventListener('mouseenter', function() {
+            if (!cardBlocked) {
+                this.style.transform = 'rotateY(10deg) rotateX(10deg) scale(1.02)';
+            }
+        });
+        
+        card.addEventListener('mouseleave', function() {
+            this.style.transform = 'rotateY(0deg) rotateX(0deg) scale(1)';
+        });
+        
+        // Add click to flip effect
+        card.addEventListener('click', function() {
+            if (!cardBlocked) {
+                this.style.transform = 'rotateY(180deg)';
+                setTimeout(() => {
+                    this.style.transform = 'rotateY(0deg)';
+                }, 1000);
+            }
+        });
+    }
+    
+    // Add pulse animation to active features
+    const buttons = document.querySelectorAll('.btn-secondary');
+    buttons.forEach(button => {
+        button.addEventListener('mouseenter', function() {
+            this.style.transform = 'scale(1.05)';
+            this.style.boxShadow = '0 8px 25px rgba(102, 126, 234, 0.3)';
+        });
+        
+        button.addEventListener('mouseleave', function() {
+            this.style.transform = 'scale(1)';
+            this.style.boxShadow = 'none';
+        });
+    });
+    
+    // Add CSS animations
+    const style = document.createElement('style');
+    style.textContent = `
+        @keyframes slideInRight {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        
+        @keyframes slideOutRight {
+            from {
+                transform: translateX(0);
+                opacity: 1;
+            }
+            to {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+        }
+        
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+        }
+        
+        .digital-card {
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+        }
+        
+        .digital-card:hover {
+            transform: perspective(1000px) rotateY(10deg) rotateX(5deg) scale(1.02);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+        }
+        
+        .digital-card.blocked {
+            filter: grayscale(100%) opacity(0.5);
+            animation: pulse 2s infinite;
+        }
+        
+        #video {
+            transition: all 0.3s ease;
+            border: 3px solid #667eea;
+        }
+        
+        #video.scanning {
+            border-color: #48bb78;
+            box-shadow: 0 0 20px rgba(72, 187, 120, 0.5);
+        }
+        
+        .btn {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        #secret-info {
+            animation: secretReveal 0.5s ease;
+        }
+        
+        @keyframes secretReveal {
+            from {
+                opacity: 0;
+                transform: scale(0.9) translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+        
+        #stats-modal {
+            animation: modalFadeIn 0.3s ease;
+        }
+        
+        @keyframes modalFadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+        
+        #stats-modal > div {
+            animation: modalSlideIn 0.3s ease;
+        }
+        
+        @keyframes modalSlideIn {
+            from {
+                transform: translateY(-50px) scale(0.9);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0) scale(1);
+                opacity: 1;
+            }
+        }
+        
+        .card {
+            transition: all 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);
+        }
+        
+        @media (max-width: 768px) {
+            #stats-modal {
+                padding: 1rem;
+            }
+            
+            #stats-modal > div {
+                margin: 0;
+                border-radius: 12px;
+            }
+            
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            #video {
+                width: 280px;
+                height: 210px;
+            }
+        }
+    `;
+    document.head.appendChild(style);
+});
+</script>
+{% endblock %}

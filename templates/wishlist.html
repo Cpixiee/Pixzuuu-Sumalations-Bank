@@ -1,0 +1,287 @@
+{% extends "base.html" %}
+
+{% block title %}Wishlist - Pixzuuu Bank{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div class="dashboard-header">
+        <h1 class="dashboard-title">
+            <i class="fas fa-heart"></i>
+            Wishlist Saya
+        </h1>
+        <p class="dashboard-subtitle">Kumpulan produk favorit yang ingin Anda beli</p>
+    </div>
+    
+    {% if wishlist_items %}
+    <div class="card">
+        <h3 class="card-title">
+            <i class="fas fa-list-heart"></i>
+            Produk Favorit ({{ wishlist_items|length }})
+        </h3>
+        
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.5rem; margin-top: 1.5rem;">
+            {% for wishlist_item, product in wishlist_items %}
+            <div style="border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; transition: all 0.3s ease; position: relative;">
+                <!-- Remove from wishlist button -->
+                <button onclick="removeFromWishlist({{ product.id }})" 
+                        style="position: absolute; top: 0.75rem; right: 0.75rem; background: rgba(255, 255, 255, 0.9); border: none; border-radius: 50%; width: 35px; height: 35px; display: flex; align-items: center; justify-content: center; color: #e53e3e; font-size: 1.2rem; cursor: pointer; z-index: 10; transition: all 0.3s ease;"
+                        title="Hapus dari wishlist">
+                    <i class="fas fa-heart"></i>
+                </button>
+                
+                <!-- Discount badge -->
+                {% if product.discount > 0 %}
+                <div style="position: absolute; top: 0.75rem; left: 0.75rem; background: #e53e3e; color: white; padding: 0.4rem 0.8rem; border-radius: 15px; font-weight: bold; font-size: 0.8rem; z-index: 10;">
+                    -{{ product.discount|int }}%
+                </div>
+                {% endif %}
+                
+                <!-- Product Image -->
+                <div style="height: 200px; overflow: hidden;">
+                    <img src="{{ product.image_url }}" alt="{{ product.name }}" 
+                         style="width: 100%; height: 100%; object-fit: cover; transition: transform 0.3s ease;"
+                         onerror="this.src='https://via.placeholder.com/300x200/667eea/ffffff?text={{ product.name|replace(' ', '+') }}'">
+                </div>
+                
+                <!-- Product Info -->
+                <div style="padding: 1.5rem;">
+                    <h4 style="font-size: 1.1rem; font-weight: 600; margin-bottom: 0.5rem; color: #2d3748; line-height: 1.3;">
+                        {{ product.name }}
+                    </h4>
+                    
+                    <!-- Rating -->
+                    <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem;">
+                        <div style="color: #ffd700;">
+                            {% for i in range(5) %}
+                                {% if i < product.rating|int %}
+                                    <i class="fas fa-star"></i>
+                                {% else %}
+                                    <i class="far fa-star"></i>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                        <span style="color: #718096; font-size: 0.9rem;">({{ product.reviews_count }})</span>
+                    </div>
+                    
+                    <!-- Description -->
+                    <p style="color: #718096; font-size: 0.9rem; margin-bottom: 1rem; line-height: 1.5;">
+                        {{ product.description[:120] }}{% if product.description|length > 120 %}...{% endif %}
+                    </p>
+                    
+                    <!-- Price -->
+                    <div style="margin-bottom: 1rem;">
+                        {% if product.discount > 0 %}
+                        <div style="display: flex; align-items: center; gap: 0.5rem;">
+                            <span style="font-size: 1.2rem; font-weight: 700; color: #e53e3e;">
+                                Rp {{ "{:,.0f}".format(product.price * (1 - product.discount/100)) }}
+                            </span>
+                            <span style="text-decoration: line-through; color: #718096; font-size: 0.9rem;">
+                                Rp {{ "{:,.0f}".format(product.price) }}
+                            </span>
+                        </div>
+                        {% else %}
+                        <div style="font-size: 1.2rem; font-weight: 700; color: #667eea;">
+                            Rp {{ "{:,.0f}".format(product.price) }}
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Stock Status -->
+                    <div style="margin-bottom: 1rem;">
+                        {% if product.stock > 0 %}
+                        <span style="color: #48bb78; font-size: 0.9rem; font-weight: 500;">
+                            <i class="fas fa-check-circle"></i>
+                            Tersedia ({{ product.stock }} stok)
+                        </span>
+                        {% else %}
+                        <span style="color: #e53e3e; font-size: 0.9rem; font-weight: 500;">
+                            <i class="fas fa-times-circle"></i>
+                            Stok habis
+                        </span>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Action Buttons -->
+                    <div style="display: flex; gap: 0.5rem;">
+                        {% if product.stock > 0 %}
+                        <a href="{{ url_for('add_to_cart', product_id=product.id) }}" 
+                           style="flex: 1; background: #667eea; color: white; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.75rem; border-radius: 8px; font-weight: 600; transition: all 0.3s ease;">
+                            <i class="fas fa-cart-plus"></i>
+                            Keranjang
+                        </a>
+                        <a href="{{ url_for('product_detail', product_id=product.id) }}" 
+                           style="background: rgba(102, 126, 234, 0.1); color: #667eea; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.75rem; border-radius: 8px; font-weight: 600; transition: all 0.3s ease;">
+                            <i class="fas fa-eye"></i>
+                        </a>
+                        {% else %}
+                        <button disabled 
+                                style="flex: 1; background: #a0aec0; color: white; cursor: not-allowed; padding: 0.75rem; border: none; border-radius: 8px; font-weight: 600;">
+                            <i class="fas fa-times"></i>
+                            Stok Habis
+                        </button>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Added Date -->
+                    <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid #e2e8f0;">
+                        <span style="color: #718096; font-size: 0.8rem;">
+                            <i class="fas fa-calendar-plus"></i>
+                            Ditambahkan {{ wishlist_item.added_at.strftime('%d %b %Y') }}
+                        </span>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <!-- Wishlist Actions -->
+        <div style="margin-top: 2rem; padding-top: 2rem; border-top: 1px solid #e2e8f0; text-align: center;">
+            <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+                <a href="{{ url_for('shop') }}" class="btn btn-primary" style="text-decoration: none;">
+                    <i class="fas fa-shopping-bag"></i>
+                    Lanjut Belanja
+                </a>
+                <button onclick="addAllToCart()" class="btn btn-secondary" style="background: rgba(102, 126, 234, 0.1); color: #667eea; border: 1px solid rgba(102, 126, 234, 0.2);">
+                    <i class="fas fa-cart-plus"></i>
+                    Tambah Semua ke Keranjang
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    {% else %}
+    <!-- Empty Wishlist -->
+    <div class="card" style="text-align: center; padding: 4rem 2rem;">
+        <i class="fas fa-heart-broken" style="font-size: 5rem; color: #e2e8f0; margin-bottom: 2rem;"></i>
+        <h3 style="font-size: 1.5rem; margin-bottom: 1rem; color: #4a5568;">Wishlist Anda Kosong</h3>
+        <p style="color: #718096; margin-bottom: 2rem; font-size: 1.1rem;">
+            Belum ada produk favorit yang disimpan.<br>
+            Jelajahi Pixzuuu Store dan tambahkan produk yang Anda sukai!
+        </p>
+        
+        <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+            <a href="{{ url_for('shop') }}" class="btn btn-primary" style="text-decoration: none;">
+                <i class="fas fa-shopping-bag"></i>
+                Mulai Belanja
+            </a>
+            <a href="{{ url_for('dashboard') }}" class="btn btn-secondary" style="text-decoration: none; background: rgba(102, 126, 234, 0.1); color: #667eea;">
+                <i class="fas fa-home"></i>
+                Ke Dashboard
+            </a>
+        </div>
+        
+        <!-- Tips -->
+        <div style="margin-top: 3rem; background: #f7fafc; border-radius: 12px; padding: 2rem;">
+            <h4 style="color: #4a5568; margin-bottom: 1rem;">
+                <i class="fas fa-lightbulb"></i>
+                Tips Menggunakan Wishlist
+            </h4>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; text-align: left;">
+                <div>
+                    <i class="fas fa-heart" style="color: #e53e3e; margin-right: 0.5rem;"></i>
+                    <span style="color: #718096; font-size: 0.9rem;">Klik ikon hati di produk untuk menambah ke wishlist</span>
+                </div>
+                <div>
+                    <i class="fas fa-bell" style="color: #ed8936; margin-right: 0.5rem;"></i>
+                    <span style="color: #718096; font-size: 0.9rem;">Dapatkan notifikasi saat harga turun</span>
+                </div>
+                <div>
+                    <i class="fas fa-share" style="color: #667eea; margin-right: 0.5rem;"></i>
+                    <span style="color: #718096; font-size: 0.9rem;">Bagikan wishlist dengan teman dan keluarga</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+function removeFromWishlist(productId) {
+    if (confirm('Hapus produk ini dari wishlist?')) {
+        fetch(`/toggle_wishlist/${productId}`)
+            .then(response => {
+                if (response.ok) {
+                    location.reload();
+                }
+            })
+            .catch(error => console.error('Error:', error));
+    }
+}
+
+function addAllToCart() {
+    const availableProducts = document.querySelectorAll('[href*="add_to_cart"]');
+    if (availableProducts.length === 0) {
+        alert('Tidak ada produk yang tersedia untuk ditambahkan ke keranjang.');
+        return;
+    }
+    
+    if (confirm(`Tambahkan ${availableProducts.length} produk ke keranjang?`)) {
+        let promises = [];
+        availableProducts.forEach(link => {
+            const productId = link.href.split('/').pop();
+            promises.push(fetch(`/add_to_cart/${productId}`));
+        });
+        
+        Promise.all(promises)
+            .then(() => {
+                alert('Semua produk berhasil ditambahkan ke keranjang!');
+                window.location.href = '/cart';
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Terjadi kesalahan saat menambahkan produk ke keranjang.');
+            });
+    }
+}
+
+// Enhanced animations
+document.addEventListener('DOMContentLoaded', function() {
+    const wishlistItems = document.querySelectorAll('[style*="border: 1px solid #e2e8f0"]');
+    
+    wishlistItems.forEach(item => {
+        item.addEventListener('mouseenter', function() {
+            this.style.transform = 'translateY(-5px)';
+            this.style.boxShadow = '0 10px 30px rgba(0, 0, 0, 0.1)';
+            
+            const img = this.querySelector('img');
+            if (img) {
+                img.style.transform = 'scale(1.05)';
+            }
+        });
+        
+        item.addEventListener('mouseleave', function() {
+            this.style.transform = 'translateY(0)';
+            this.style.boxShadow = 'none';
+            
+            const img = this.querySelector('img');
+            if (img) {
+                img.style.transform = 'scale(1)';
+            }
+        });
+    });
+    
+    // Heart button animation
+    const heartBtns = document.querySelectorAll('button[onclick^="removeFromWishlist"]');
+    heartBtns.forEach(btn => {
+        btn.addEventListener('mouseenter', function() {
+            this.style.transform = 'scale(1.1)';
+            this.style.background = 'rgba(229, 62, 62, 0.1)';
+        });
+        
+        btn.addEventListener('mouseleave', function() {
+            this.style.transform = 'scale(1)';
+            this.style.background = 'rgba(255, 255, 255, 0.9)';
+        });
+    });
+});
+</script>
+
+<style>
+@media (max-width: 768px) {
+    .card > div:first-of-type {
+        grid-template-columns: 1fr !important;
+        gap: 1rem !important;
+    }
+}
+</style>
+{% endblock %}

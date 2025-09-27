@@ -1,0 +1,409 @@
+{% extends "base.html" %}
+
+{% block title %}Checkout - Pixzuuu Bank{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div class="dashboard-header">
+        <h1 class="dashboard-title">
+            <i class="fas fa-shopping-cart"></i>
+            Checkout
+        </h1>
+        <p class="dashboard-subtitle">Lengkapi informasi pengiriman dan pembayaran</p>
+    </div>
+    
+    <form method="POST" action="{{ url_for('process_checkout') }}" id="checkoutForm">
+        <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 2rem; align-items: start;">
+            
+            <!-- Left Column: Shipping & Payment -->
+            <div>
+                <!-- Shipping Address -->
+                <div class="card" style="margin-bottom: 2rem;">
+                    <h3 class="card-title">
+                        <i class="fas fa-map-marker-alt"></i>
+                        Alamat Pengiriman
+                    </h3>
+                    
+                    {% if addresses %}
+                    <div style="margin-top: 1.5rem;">
+                        {% for address in addresses %}
+                        <label style="display: block; margin-bottom: 1rem; cursor: pointer;">
+                            <input type="radio" name="address_id" value="{{ address.id }}" 
+                                   {{ 'checked' if address.is_default else '' }} 
+                                   style="margin-right: 1rem;" onchange="updateShipping()">
+                            <div style="display: inline-block; border: 2px solid #e2e8f0; border-radius: 12px; padding: 1.5rem; width: calc(100% - 2rem); transition: all 0.3s ease;" 
+                                 class="address-option">
+                                <div style="display: flex; justify-content: space-between; align-items: start;">
+                                    <div>
+                                        <h4 style="font-weight: 600; margin-bottom: 0.5rem; color: #2d3748;">{{ address.name }}</h4>
+                                        <p style="color: #4a5568; margin-bottom: 0.3rem;">
+                                            <i class="fas fa-phone"></i> {{ address.phone }}
+                                        </p>
+                                        <p style="color: #4a5568; margin-bottom: 0.3rem; line-height: 1.4;">
+                                            {{ address.address }}
+                                        </p>
+                                        <p style="color: #718096; font-size: 0.9rem;">
+                                            {{ address.city }} {{ address.postal_code }}
+                                        </p>
+                                    </div>
+                                    {% if address.is_default %}
+                                    <span style="background: #667eea; color: white; padding: 0.3rem 0.6rem; border-radius: 10px; font-size: 0.8rem; font-weight: 600;">
+                                        Utama
+                                    </span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </label>
+                        {% endfor %}
+                        
+                        <a href="{{ url_for('shipping_address') }}" class="btn btn-secondary" 
+                           style="background: rgba(102, 126, 234, 0.1); color: #667eea; border: 1px solid rgba(102, 126, 234, 0.2); text-decoration: none; margin-top: 1rem;">
+                            <i class="fas fa-plus"></i>
+                            Tambah Alamat Baru
+                        </a>
+                    </div>
+                    {% else %}
+                    <div style="text-align: center; padding: 2rem; color: #718096;">
+                        <i class="fas fa-map-marker-alt" style="font-size: 3rem; margin-bottom: 1rem; opacity: 0.3;"></i>
+                        <h4 style="margin-bottom: 1rem;">Belum Ada Alamat</h4>
+                        <p style="margin-bottom: 1.5rem;">Tambah alamat pengiriman terlebih dahulu</p>
+                        <a href="{{ url_for('shipping_address') }}" class="btn btn-primary">
+                            <i class="fas fa-plus"></i>
+                            Tambah Alamat
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+                
+                <!-- Courier Selection -->
+                {% if addresses %}
+                <div class="card" style="margin-bottom: 2rem;">
+                    <h3 class="card-title">
+                        <i class="fas fa-truck"></i>
+                        Pilih Kurir
+                    </h3>
+                    
+                    <div style="margin-top: 1.5rem;">
+                        <div style="display: grid; gap: 1rem;">
+                            <!-- JNE -->
+                            <label style="display: block; cursor: pointer;">
+                                <input type="radio" name="courier" value="JNE" checked style="margin-right: 1rem;" onchange="updateShipping()">
+                                <div style="display: inline-block; border: 2px solid #e2e8f0; border-radius: 12px; padding: 1rem; width: calc(100% - 2rem); transition: all 0.3s ease;" 
+                                     class="courier-option">
+                                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                                        <div style="display: flex; align-items: center; gap: 1rem;">
+                                            <img src="https://upload.wikimedia.org/wikipedia/commons/9/92/New_Logo_JNE.png" 
+                                                 style="width: 60px; height: 40px; object-fit: contain;">
+                                            <div>
+                                                <h4 style="font-weight: 600; margin-bottom: 0.3rem;">JNE Regular</h4>
+                                                <p style="color: #718096; font-size: 0.9rem;">2-3 hari kerja</p>
+                                            </div>
+                                        </div>
+                                        <div style="text-align: right;">
+                                            <div style="font-weight: 600; color: #48bb78;">Rp 15.000</div>
+                                            <input type="hidden" name="jne_cost" value="15000">
+                                        </div>
+                                    </div>
+                                </div>
+                            </label>
+                            
+                            <!-- TIKI -->
+                            <label style="display: block; cursor: pointer;">
+                                <input type="radio" name="courier" value="TIKI" style="margin-right: 1rem;" onchange="updateShipping()">
+                                <div style="display: inline-block; border: 2px solid #e2e8f0; border-radius: 12px; padding: 1rem; width: calc(100% - 2rem); transition: all 0.3s ease;" 
+                                     class="courier-option">
+                                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                                        <div style="display: flex; align-items: center; gap: 1rem;">
+                                            <div style="background: #ff6b35; color: white; width: 60px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 8px; font-weight: bold;">
+                                                TIKI
+                                            </div>
+                                            <div>
+                                                <h4 style="font-weight: 600; margin-bottom: 0.3rem;">TIKI Regular</h4>
+                                                <p style="color: #718096; font-size: 0.9rem;">3-4 hari kerja</p>
+                                            </div>
+                                        </div>
+                                        <div style="text-align: right;">
+                                            <div style="font-weight: 600; color: #48bb78;">Rp 12.000</div>
+                                            <input type="hidden" name="tiki_cost" value="12000">
+                                        </div>
+                                    </div>
+                                </div>
+                            </label>
+                            
+                            <!-- SiCepat -->
+                            <label style="display: block; cursor: pointer;">
+                                <input type="radio" name="courier" value="SiCepat" style="margin-right: 1rem;" onchange="updateShipping()">
+                                <div style="display: inline-block; border: 2px solid #e2e8f0; border-radius: 12px; padding: 1rem; width: calc(100% - 2rem); transition: all 0.3s ease;" 
+                                     class="courier-option">
+                                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                                        <div style="display: flex; align-items: center; gap: 1rem;">
+                                            <div style="background: #1e40af; color: white; width: 60px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 8px; font-weight: bold; font-size: 0.8rem;">
+                                                SiCepat
+                                            </div>
+                                            <div>
+                                                <h4 style="font-weight: 600; margin-bottom: 0.3rem;">SiCepat Regular</h4>
+                                                <p style="color: #718096; font-size: 0.9rem;">1-2 hari kerja</p>
+                                            </div>
+                                        </div>
+                                        <div style="text-align: right;">
+                                            <div style="font-weight: 600; color: #48bb78;">Rp 18.000</div>
+                                            <input type="hidden" name="sicepat_cost" value="18000">
+                                        </div>
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Payment Method -->
+                <div class="card">
+                    <h3 class="card-title">
+                        <i class="fas fa-credit-card"></i>
+                        Metode Pembayaran
+                    </h3>
+                    
+                    <div style="margin-top: 1.5rem;">
+                        <!-- Pixzuuu Balance -->
+                        <label style="display: block; margin-bottom: 1rem; cursor: pointer;">
+                            <input type="radio" name="payment_method" value="pixzuuu_balance" checked style="margin-right: 1rem;">
+                            <div style="display: inline-block; border: 2px solid #e2e8f0; border-radius: 12px; padding: 1rem; width: calc(100% - 2rem); transition: all 0.3s ease;" 
+                                 class="payment-option">
+                                <div style="display: flex; justify-content: space-between; align-items: center;">
+                                    <div style="display: flex; align-items: center; gap: 1rem;">
+                                        <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); width: 50px; height: 50px; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                                            <i class="fas fa-wallet" style="color: white; font-size: 1.5rem;"></i>
+                                        </div>
+                                        <div>
+                                            <h4 style="font-weight: 600; margin-bottom: 0.3rem;">Saldo Pixzuuu</h4>
+                                            <p style="color: #718096; font-size: 0.9rem;">
+                                                Saldo tersedia: <strong style="color: #48bb78;">Rp {{ "{:,.0f}".format(user.balance) }}</strong>
+                                            </p>
+                                        </div>
+                                    </div>
+                                    <div style="background: rgba(72, 187, 120, 0.1); color: #48bb78; padding: 0.3rem 0.8rem; border-radius: 15px; font-size: 0.8rem; font-weight: 600;">
+                                        Instant
+                                    </div>
+                                </div>
+                            </div>
+                        </label>
+                        
+                        <!-- Virtual Account (Coming Soon) -->
+                        <label style="display: block; margin-bottom: 1rem; cursor: not-allowed; opacity: 0.6;">
+                            <input type="radio" name="payment_method" value="virtual_account" disabled style="margin-right: 1rem;">
+                            <div style="display: inline-block; border: 2px solid #e2e8f0; border-radius: 12px; padding: 1rem; width: calc(100% - 2rem);">
+                                <div style="display: flex; justify-content: space-between; align-items: center;">
+                                    <div style="display: flex; align-items: center; gap: 1rem;">
+                                        <div style="background: #f7fafc; width: 50px; height: 50px; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                                            <i class="fas fa-university" style="color: #a0aec0; font-size: 1.5rem;"></i>
+                                        </div>
+                                        <div>
+                                            <h4 style="font-weight: 600; margin-bottom: 0.3rem;">Virtual Account</h4>
+                                            <p style="color: #718096; font-size: 0.9rem;">BCA, Mandiri, BNI, BRI</p>
+                                        </div>
+                                    </div>
+                                    <div style="background: rgba(237, 137, 54, 0.1); color: #ed8936; padding: 0.3rem 0.8rem; border-radius: 15px; font-size: 0.8rem; font-weight: 600;">
+                                        Coming Soon
+                                    </div>
+                                </div>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+            
+            <!-- Right Column: Order Summary -->
+            <div>
+                <div class="card" style="position: sticky; top: 2rem;">
+                    <h3 class="card-title">
+                        <i class="fas fa-receipt"></i>
+                        Ringkasan Pesanan
+                    </h3>
+                    
+                    <!-- Cart Items -->
+                    <div style="margin-top: 1.5rem; max-height: 300px; overflow-y: auto;">
+                        {% for cart_item, product in cart_items %}
+                        <div style="display: flex; gap: 1rem; padding: 1rem 0; border-bottom: 1px solid #e2e8f0;">
+                            <img src="{{ product.image_url }}" alt="{{ product.name }}" 
+                                 style="width: 60px; height: 60px; object-fit: cover; border-radius: 8px;">
+                            <div style="flex: 1;">
+                                <h4 style="font-size: 0.9rem; font-weight: 600; margin-bottom: 0.3rem; color: #2d3748;">{{ product.name }}</h4>
+                                <p style="color: #718096; font-size: 0.8rem; margin-bottom: 0.3rem;">{{ cart_item.quantity }}x</p>
+                                <p style="color: #48bb78; font-weight: 600; font-size: 0.9rem;">Rp {{ "{:,.0f}".format(product.price * cart_item.quantity) }}</p>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    
+                    <!-- Cost Breakdown -->
+                    <div style="margin-top: 1.5rem; padding-top: 1rem; border-top: 2px solid #e2e8f0;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                            <span style="color: #718096;">Subtotal</span>
+                            <span style="font-weight: 600;" id="subtotal">Rp {{ "{:,.0f}".format(subtotal) }}</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                            <span style="color: #718096;">Ongkos Kirim</span>
+                            <span style="font-weight: 600;" id="shipping-cost">Rp 15.000</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                            <span style="color: #718096;">Diskon Member (2%)</span>
+                            <span style="font-weight: 600; color: #48bb78;" id="discount">-Rp {{ "{:,.0f}".format((subtotal + 15000) * 0.02) }}</span>
+                        </div>
+                        <hr style="margin: 1rem 0;">
+                        <div style="display: flex; justify-content: space-between; font-size: 1.1rem; font-weight: 700;">
+                            <span>Total</span>
+                            <span style="color: #667eea;" id="total">Rp {{ "{:,.0f}".format((subtotal + 15000) * 0.98) }}</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Checkout Button -->
+                    {% if addresses %}
+                    <button type="submit" class="btn btn-primary" 
+                            style="width: 100%; padding: 1rem; margin-top: 1.5rem; font-size: 1.1rem; font-weight: 600;">
+                        <i class="fas fa-lock"></i>
+                        Bayar Sekarang
+                    </button>
+                    {% else %}
+                    <div style="text-align: center; margin-top: 1.5rem; padding: 1rem; background: rgba(237, 137, 54, 0.1); border-radius: 8px;">
+                        <p style="color: #ed8936; font-weight: 600; margin-bottom: 0.5rem;">Tambah alamat terlebih dahulu</p>
+                        <a href="{{ url_for('shipping_address') }}" class="btn btn-primary">
+                            <i class="fas fa-plus"></i>
+                            Tambah Alamat
+                        </a>
+                    </div>
+                    {% endif %}
+                    
+                    <input type="hidden" name="shipping_cost" value="15000" id="shipping-cost-input">
+                </div>
+            </div>
+        </div>
+    </form>
+    
+    <!-- Back to Cart -->
+    <div style="text-align: center; margin-top: 2rem;">
+        <a href="{{ url_for('cart') }}" class="btn btn-secondary" 
+           style="background: rgba(255, 255, 255, 0.2); color: white; text-decoration: none;">
+            <i class="fas fa-arrow-left"></i>
+            Kembali ke Keranjang
+        </a>
+    </div>
+</div>
+
+<script>
+const subtotalAmount = {{ subtotal }};
+const shippingCosts = {
+    'JNE': 15000,
+    'TIKI': 12000,
+    'SiCepat': 18000
+};
+
+function updateShipping() {
+    const selectedCourier = document.querySelector('input[name="courier"]:checked');
+    if (!selectedCourier) return;
+    
+    const courierName = selectedCourier.value;
+    const shippingCost = shippingCosts[courierName];
+    const total = subtotalAmount + shippingCost;
+    const discount = total * 0.02;
+    const finalTotal = total - discount;
+    
+    // Update UI
+    document.getElementById('shipping-cost').textContent = 'Rp ' + shippingCost.toLocaleString('id-ID');
+    document.getElementById('discount').textContent = '-Rp ' + discount.toLocaleString('id-ID');
+    document.getElementById('total').textContent = 'Rp ' + finalTotal.toLocaleString('id-ID');
+    document.getElementById('shipping-cost-input').value = shippingCost;
+    
+    // Update courier option styling
+    document.querySelectorAll('.courier-option').forEach(option => {
+        option.style.borderColor = '#e2e8f0';
+        option.style.background = 'white';
+    });
+    
+    selectedCourier.parentElement.querySelector('.courier-option').style.borderColor = '#667eea';
+    selectedCourier.parentElement.querySelector('.courier-option').style.background = 'rgba(102, 126, 234, 0.05)';
+}
+
+// Address selection styling
+document.querySelectorAll('input[name="address_id"]').forEach(radio => {
+    radio.addEventListener('change', function() {
+        document.querySelectorAll('.address-option').forEach(option => {
+            option.style.borderColor = '#e2e8f0';
+            option.style.background = 'white';
+        });
+        
+        this.parentElement.querySelector('.address-option').style.borderColor = '#667eea';
+        this.parentElement.querySelector('.address-option').style.background = 'rgba(102, 126, 234, 0.05)';
+    });
+});
+
+// Payment method styling
+document.querySelectorAll('input[name="payment_method"]').forEach(radio => {
+    radio.addEventListener('change', function() {
+        document.querySelectorAll('.payment-option').forEach(option => {
+            option.style.borderColor = '#e2e8f0';
+            option.style.background = 'white';
+        });
+        
+        if (!this.disabled) {
+            this.parentElement.querySelector('.payment-option').style.borderColor = '#667eea';
+            this.parentElement.querySelector('.payment-option').style.background = 'rgba(102, 126, 234, 0.05)';
+        }
+    });
+});
+
+// Initialize styling
+document.addEventListener('DOMContentLoaded', function() {
+    updateShipping();
+    
+    // Set initial address selection styling
+    const selectedAddress = document.querySelector('input[name="address_id"]:checked');
+    if (selectedAddress) {
+        selectedAddress.parentElement.querySelector('.address-option').style.borderColor = '#667eea';
+        selectedAddress.parentElement.querySelector('.address-option').style.background = 'rgba(102, 126, 234, 0.05)';
+    }
+    
+    // Set initial payment selection styling
+    const selectedPayment = document.querySelector('input[name="payment_method"]:checked');
+    if (selectedPayment) {
+        selectedPayment.parentElement.querySelector('.payment-option').style.borderColor = '#667eea';
+        selectedPayment.parentElement.querySelector('.payment-option').style.background = 'rgba(102, 126, 234, 0.05)';
+    }
+});
+
+// Form validation
+document.getElementById('checkoutForm').addEventListener('submit', function(e) {
+    const selectedAddress = document.querySelector('input[name="address_id"]:checked');
+    if (!selectedAddress) {
+        e.preventDefault();
+        alert('Pilih alamat pengiriman terlebih dahulu!');
+        return;
+    }
+    
+    // Show loading
+    const submitBtn = this.querySelector('button[type="submit"]');
+    const originalText = submitBtn.innerHTML;
+    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Memproses Pembayaran...';
+    submitBtn.disabled = true;
+});
+</script>
+
+<style>
+.courier-option:hover,
+.address-option:hover,
+.payment-option:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+}
+
+@media (max-width: 768px) {
+    .dashboard-container > form > div {
+        grid-template-columns: 1fr !important;
+    }
+    
+    .card {
+        position: static !important;
+    }
+}
+</style>
+{% endblock %}

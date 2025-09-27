@@ -1,0 +1,191 @@
+{% extends "base.html" %}
+
+{% block title %}Banking - Pixzuuu Bank{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div class="dashboard-header">
+        <h1 class="dashboard-title">
+            <i class="fas fa-university"></i>
+            Pixzuuu Banking
+        </h1>
+        <p class="dashboard-subtitle">Layanan perbankan lengkap untuk semua kebutuhan finansial Anda</p>
+        
+        <div style="margin-top: 1rem; background: rgba(255, 255, 255, 0.2); backdrop-filter: blur(10px); border-radius: 12px; padding: 1rem; display: inline-block;">
+            <i class="fas fa-wallet"></i>
+            Saldo Saat Ini: <strong>Rp {{ "{:,.0f}".format(user.balance) }}</strong>
+        </div>
+    </div>
+    
+    <!-- Banking Services Grid -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; margin-bottom: 3rem;">
+        <!-- Setor Tunai -->
+        <div class="card banking-service" onclick="window.location.href='{{ url_for('deposit') }}'" style="cursor: pointer; transition: all 0.3s ease;">
+            <div style="text-align: center; padding: 2rem;">
+                <div style="background: linear-gradient(135deg, #48bb78 0%, #38a169 100%); width: 80px; height: 80px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem; box-shadow: 0 10px 25px rgba(72, 187, 120, 0.3);">
+                    <i class="fas fa-plus-circle" style="font-size: 2.5rem; color: white;"></i>
+                </div>
+                <h3 style="color: #2d3748; margin-bottom: 1rem; font-size: 1.3rem;">Setor Saldo</h3>
+                <p style="color: #718096; margin-bottom: 1.5rem;">Tambah saldo via ATM, transfer bank, atau e-wallet</p>
+                <div style="display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap;">
+                    <span style="background: rgba(72, 187, 120, 0.1); color: #48bb78; padding: 0.4rem 0.8rem; border-radius: 15px; font-size: 0.8rem; font-weight: 600;">ATM</span>
+                    <span style="background: rgba(72, 187, 120, 0.1); color: #48bb78; padding: 0.4rem 0.8rem; border-radius: 15px; font-size: 0.8rem; font-weight: 600;">Bank Transfer</span>
+                    <span style="background: rgba(72, 187, 120, 0.1); color: #48bb78; padding: 0.4rem 0.8rem; border-radius: 15px; font-size: 0.8rem; font-weight: 600;">E-Wallet</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Tarik Tunai -->
+        <div class="card banking-service" onclick="window.location.href='{{ url_for('withdraw') }}'" style="cursor: pointer; transition: all 0.3s ease;">
+            <div style="text-align: center; padding: 2rem;">
+                <div style="background: linear-gradient(135deg, #e53e3e 0%, #c53030 100%); width: 80px; height: 80px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem; box-shadow: 0 10px 25px rgba(229, 62, 62, 0.3);">
+                    <i class="fas fa-minus-circle" style="font-size: 2.5rem; color: white;"></i>
+                </div>
+                <h3 style="color: #2d3748; margin-bottom: 1rem; font-size: 1.3rem;">Tarik Saldo</h3>
+                <p style="color: #718096; margin-bottom: 1.5rem;">Tarik tunai di ATM atau transfer ke bank lain</p>
+                <div style="display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap;">
+                    <span style="background: rgba(229, 62, 62, 0.1); color: #e53e3e; padding: 0.4rem 0.8rem; border-radius: 15px; font-size: 0.8rem; font-weight: 600;">ATM</span>
+                    <span style="background: rgba(229, 62, 62, 0.1); color: #e53e3e; padding: 0.4rem 0.8rem; border-radius: 15px; font-size: 0.8rem; font-weight: 600;">Transfer Bank</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- ATM Finder -->
+        <div class="card banking-service" onclick="window.location.href='{{ url_for('atm_finder') }}'" style="cursor: pointer; transition: all 0.3s ease;">
+            <div style="text-align: center; padding: 2rem;">
+                <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); width: 80px; height: 80px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem; box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);">
+                    <i class="fas fa-map-marker-alt" style="font-size: 2.5rem; color: white;"></i>
+                </div>
+                <h3 style="color: #2d3748; margin-bottom: 1rem; font-size: 1.3rem;">Lokasi ATM</h3>
+                <p style="color: #718096; margin-bottom: 1.5rem;">Temukan ATM Pixzuuu terdekat di seluruh Indonesia</p>
+                <div style="display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap;">
+                    <span style="background: rgba(102, 126, 234, 0.1); color: #667eea; padding: 0.4rem 0.8rem; border-radius: 15px; font-size: 0.8rem; font-weight: 600;">10+ Lokasi</span>
+                    <span style="background: rgba(102, 126, 234, 0.1); color: #667eea; padding: 0.4rem 0.8rem; border-radius: 15px; font-size: 0.8rem; font-weight: 600;">24/7</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Shipping Address -->
+        <div class="card banking-service" onclick="window.location.href='{{ url_for('shipping_address') }}'" style="cursor: pointer; transition: all 0.3s ease;">
+            <div style="text-align: center; padding: 2rem;">
+                <div style="background: linear-gradient(135deg, #ed8936 0%, #dd6b20 100%); width: 80px; height: 80px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem; box-shadow: 0 10px 25px rgba(237, 137, 54, 0.3);">
+                    <i class="fas fa-shipping-fast" style="font-size: 2.5rem; color: white;"></i>
+                </div>
+                <h3 style="color: #2d3748; margin-bottom: 1rem; font-size: 1.3rem;">Alamat Pengiriman</h3>
+                <p style="color: #718096; margin-bottom: 1.5rem;">Kelola alamat pengiriman untuk belanja online</p>
+                <div style="display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap;">
+                    <span style="background: rgba(237, 137, 54, 0.1); color: #ed8936; padding: 0.4rem 0.8rem; border-radius: 15px; font-size: 0.8rem; font-weight: 600;">Multi Alamat</span>
+                    <span style="background: rgba(237, 137, 54, 0.1); color: #ed8936; padding: 0.4rem 0.8rem; border-radius: 15px; font-size: 0.8rem; font-weight: 600;">Gratis Ongkir</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Recent Transfers -->
+    <div class="card">
+        <h3 class="card-title">
+            <i class="fas fa-exchange-alt"></i>
+            Riwayat Transfer Terbaru
+        </h3>
+        
+        {% if transfers %}
+        <div style="margin-top: 1.5rem;">
+            {% for transfer in transfers %}
+            <div style="display: flex; justify-content: space-between; align-items: center; padding: 1rem 0; border-bottom: 1px solid #e2e8f0;">
+                <div style="display: flex; align-items: center; gap: 1rem;">
+                    <div style="width: 50px; height: 50px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; 
+                                background: {{ 'rgba(72, 187, 120, 0.1)' if transfer.transaction_type == 'deposit' else 'rgba(229, 62, 62, 0.1)' }};
+                                color: {{ '#48bb78' if transfer.transaction_type == 'deposit' else '#e53e3e' }};">
+                        <i class="fas fa-{{ 'arrow-down' if transfer.transaction_type == 'deposit' else 'arrow-up' }}"></i>
+                    </div>
+                    <div>
+                        <h4 style="font-size: 1rem; font-weight: 600; margin-bottom: 0.3rem; color: #2d3748;">
+                            {{ 'Deposit dari' if transfer.transaction_type == 'deposit' else 'Transfer ke' }} {{ transfer.bank_name }}
+                        </h4>
+                        <p style="color: #718096; font-size: 0.9rem; margin-bottom: 0.2rem;">{{ transfer.account_number }} - {{ transfer.account_name }}</p>
+                        <p style="color: #718096; font-size: 0.8rem;">{{ transfer.created_at.strftime('%d %b %Y, %H:%M') }}</p>
+                    </div>
+                </div>
+                <div style="text-align: right;">
+                    <div style="font-size: 1.1rem; font-weight: 700; margin-bottom: 0.3rem;
+                                color: {{ '#48bb78' if transfer.transaction_type == 'deposit' else '#e53e3e' }};">
+                        {{ '+' if transfer.transaction_type == 'deposit' else '-' }}Rp {{ "{:,.0f}".format(transfer.amount) }}
+                    </div>
+                    <span style="background: {{ 'rgba(72, 187, 120, 0.1)' if transfer.status == 'completed' else 'rgba(237, 137, 54, 0.1)' }};
+                                 color: {{ '#48bb78' if transfer.status == 'completed' else '#ed8936' }};
+                                 padding: 0.3rem 0.6rem; border-radius: 10px; font-size: 0.8rem; font-weight: 600;">
+                        {{ transfer.status.title() }}
+                    </span>
+                    <p style="color: #718096; font-size: 0.8rem; margin-top: 0.3rem;">Ref: {{ transfer.reference_code }}</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div style="text-align: center; padding: 3rem; color: #718096;">
+            <i class="fas fa-exchange-alt" style="font-size: 4rem; margin-bottom: 1rem; opacity: 0.3;"></i>
+            <h4 style="margin-bottom: 0.5rem;">Belum Ada Transfer</h4>
+            <p style="font-size: 0.9rem;">Mulai dengan setor saldo atau transfer antar bank</p>
+        </div>
+        {% endif %}
+    </div>
+    
+    <!-- Banking Features -->
+    <div style="margin-top: 3rem;">
+        <div class="card">
+            <h3 class="card-title">
+                <i class="fas fa-star"></i>
+                Keunggulan Banking Pixzuuu
+            </h3>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 2rem; margin-top: 2rem;">
+                <div style="text-align: center;">
+                    <i class="fas fa-clock" style="font-size: 3rem; color: #667eea; margin-bottom: 1rem;"></i>
+                    <h4 style="color: #2d3748; margin-bottom: 0.5rem;">24/7 Service</h4>
+                    <p style="color: #718096; font-size: 0.9rem;">Layanan perbankan tersedia 24 jam sehari, 7 hari seminggu</p>
+                </div>
+                <div style="text-align: center;">
+                    <i class="fas fa-shield-alt" style="font-size: 3rem; color: #48bb78; margin-bottom: 1rem;"></i>
+                    <h4 style="color: #2d3748; margin-bottom: 0.5rem;">Keamanan Tinggi</h4>
+                    <p style="color: #718096; font-size: 0.9rem;">Enkripsi 256-bit dan biometric authentication</p>
+                </div>
+                <div style="text-align: center;">
+                    <i class="fas fa-bolt" style="font-size: 3rem; color: #ed8936; margin-bottom: 1rem;"></i>
+                    <h4 style="color: #2d3748; margin-bottom: 0.5rem;">Transfer Instan</h4>
+                    <p style="color: #718096; font-size: 0.9rem;">Transfer antar bank dalam hitungan detik</p>
+                </div>
+                <div style="text-align: center;">
+                    <i class="fas fa-percentage" style="font-size: 3rem; color: #9f7aea; margin-bottom: 1rem;"></i>
+                    <h4 style="color: #2d3748; margin-bottom: 0.5rem;">Biaya Rendah</h4>
+                    <p style="color: #718096; font-size: 0.9rem;">Biaya admin minimal untuk semua transaksi</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.banking-service:hover {
+    transform: translateY(-8px) scale(1.02);
+    box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);
+}
+
+.banking-service:hover .fas {
+    animation: bounce 0.6s ease infinite alternate;
+}
+
+@keyframes bounce {
+    from { transform: translateY(0); }
+    to { transform: translateY(-5px); }
+}
+
+@media (max-width: 768px) {
+    .dashboard-container {
+        padding: 0 1rem;
+    }
+    
+    .banking-service {
+        margin-bottom: 1rem;
+    }
+}
+</style>
+{% endblock %}

@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+
+{% block title %}Alamat Pengiriman - Pixzuuu Bank{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div class="dashboard-header">
+        <h1 class="dashboard-title">
+            <i class="fas fa-shipping-fast"></i>
+            Alamat Pengiriman
+        </h1>
+        <p class="dashboard-subtitle">Kelola alamat pengiriman untuk belanja online Anda</p>
+    </div>
+    
+    <!-- Add New Address Form -->
+    <div class="card">
+        <h3 class="card-title">
+            <i class="fas fa-plus"></i>
+            Tambah Alamat Baru
+        </h3>
+        
+        <form method="POST" style="margin-top: 1.5rem;">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+                <div>
+                    <label style="display: block; margin-bottom: 0.5rem; font-weight: 600; color: #4a5568;">Nama Penerima</label>
+                    <input type="text" name="name" required placeholder="Nama lengkap penerima" 
+                           style="width: 100%; padding: 0.75rem; border: 2px solid #e2e8f0; border-radius: 8px; font-size: 1rem;">
+                </div>
+                <div>
+                    <label style="display: block; margin-bottom: 0.5rem; font-weight: 600; color: #4a5568;">Nomor Telepon</label>
+                    <input type="tel" name="phone" required placeholder="08xxxxxxxxxx" 
+                           style="width: 100%; padding: 0.75rem; border: 2px solid #e2e8f0; border-radius: 8px; font-size: 1rem;">
+                </div>
+            </div>
+            
+            <div style="margin-bottom: 1rem;">
+                <label style="display: block; margin-bottom: 0.5rem; font-weight: 600; color: #4a5568;">Alamat Lengkap</label>
+                <textarea name="address" required rows="3" placeholder="Jalan, nomor rumah, RT/RW, kelurahan, kecamatan" 
+                          style="width: 100%; padding: 0.75rem; border: 2px solid #e2e8f0; border-radius: 8px; font-size: 1rem; resize: vertical;"></textarea>
+            </div>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+                <div>
+                    <label style="display: block; margin-bottom: 0.5rem; font-weight: 600; color: #4a5568;">Kota</label>
+                    <select name="city" required style="width: 100%; padding: 0.75rem; border: 2px solid #e2e8f0; border-radius: 8px; font-size: 1rem;">
+                        <option value="">-- Pilih Kota --</option>
+                        <option value="Jakarta">Jakarta</option>
+                        <option value="Bogor">Bogor</option>
+                        <option value="Depok">Depok</option>
+                        <option value="Tangerang">Tangerang</option>
+                        <option value="Bekasi">Bekasi</option>
+                        <option value="Bandung">Bandung</option>
+                        <option value="Surabaya">Surabaya</option>
+                        <option value="Medan">Medan</option>
+                        <option value="Semarang">Semarang</option>
+                        <option value="Yogyakarta">Yogyakarta</option>
+                    </select>
+                </div>
+                <div>
+                    <label style="display: block; margin-bottom: 0.5rem; font-weight: 600; color: #4a5568;">Kode Pos</label>
+                    <input type="text" name="postal_code" required placeholder="12345" 
+                           style="width: 100%; padding: 0.75rem; border: 2px solid #e2e8f0; border-radius: 8px; font-size: 1rem;">
+                </div>
+            </div>
+            
+            <div style="margin-bottom: 1.5rem;">
+                <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                    <input type="checkbox" name="is_default" style="width: 18px; height: 18px;">
+                    <span style="font-weight: 600; color: #4a5568;">Jadikan alamat utama</span>
+                </label>
+            </div>
+            
+            <button type="submit" class="btn btn-primary" style="padding: 1rem 2rem;">
+                <i class="fas fa-save"></i>
+                Simpan Alamat
+            </button>
+        </form>
+    </div>
+    
+    <!-- Existing Addresses -->
+    {% if addresses %}
+    <div class="card">
+        <h3 class="card-title">
+            <i class="fas fa-map-marker-alt"></i>
+            Alamat Tersimpan ({{ addresses|length }})
+        </h3>
+        
+        <div style="margin-top: 1.5rem;">
+            {% for address in addresses %}
+            <div style="border: 2px solid {{ '#667eea' if address.is_default else '#e2e8f0' }}; border-radius: 12px; padding: 1.5rem; margin-bottom: 1rem; position: relative;">
+                {% if address.is_default %}
+                <div style="position: absolute; top: -10px; right: 1rem; background: #667eea; color: white; padding: 0.3rem 0.8rem; border-radius: 15px; font-size: 0.8rem; font-weight: 600;">
+                    <i class="fas fa-star"></i> Alamat Utama
+                </div>
+                {% endif %}
+                
+                <div style="display: flex; justify-content: between; align-items: start;">
+                    <div style="flex: 1;">
+                        <h4 style="font-size: 1.1rem; font-weight: 600; margin-bottom: 0.5rem; color: #2d3748;">
+                            {{ address.name }}
+                        </h4>
+                        <p style="color: #4a5568; margin-bottom: 0.3rem;">
+                            <i class="fas fa-phone"></i> {{ address.phone }}
+                        </p>
+                        <p style="color: #4a5568; margin-bottom: 0.3rem; line-height: 1.5;">
+                            <i class="fas fa-map-marker-alt"></i> {{ address.address }}
+                        </p>
+                        <p style="color: #718096; font-size: 0.9rem;">
+                            <i class="fas fa-city"></i> {{ address.city }} {{ address.postal_code }}
+                        </p>
+                    </div>
+                    
+                    <div style="display: flex; gap: 0.5rem;">
+                        <button class="btn btn-secondary" style="background: rgba(102, 126, 234, 0.1); color: #667eea; border: 1px solid rgba(102, 126, 234, 0.2); padding: 0.5rem;">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="btn btn-secondary" style="background: rgba(229, 62, 62, 0.1); color: #e53e3e; border: 1px solid rgba(229, 62, 62, 0.2); padding: 0.5rem;">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+    
+    <!-- Back Button -->
+    <div style="text-align: center; margin-top: 2rem;">
+        <a href="{{ url_for('banking') }}" class="btn btn-secondary" style="background: rgba(255, 255, 255, 0.2); color: white; text-decoration: none;">
+            <i class="fas fa-arrow-left"></i>
+            Kembali ke Banking
+        </a>
+    </div>
+</div>
+{% endblock %}

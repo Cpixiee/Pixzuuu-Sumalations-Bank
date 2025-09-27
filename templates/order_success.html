@@ -1,0 +1,300 @@
+{% extends "base.html" %}
+
+{% block title %}Order Berhasil - Pixzuuu Bank{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <!-- Success Header -->
+    <div style="text-align: center; margin-bottom: 3rem;">
+        <div style="background: linear-gradient(135deg, #48bb78 0%, #38a169 100%); width: 100px; height: 100px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 2rem; box-shadow: 0 20px 40px rgba(72, 187, 120, 0.3); animation: bounce 1s ease-in-out;">
+            <i class="fas fa-check" style="font-size: 3rem; color: white;"></i>
+        </div>
+        <h1 style="font-size: 2.5rem; font-weight: 700; color: #2d3748; margin-bottom: 1rem;">
+            Pembayaran Berhasil! 🎉
+        </h1>
+        <p style="font-size: 1.2rem; color: #718096; margin-bottom: 2rem;">
+            Terima kasih! Pesanan Anda sedang diproses
+        </p>
+        
+        <!-- Order Number -->
+        <div style="background: rgba(102, 126, 234, 0.1); border: 2px solid rgba(102, 126, 234, 0.2); border-radius: 15px; padding: 1.5rem; display: inline-block; margin-bottom: 2rem;">
+            <h3 style="color: #667eea; margin-bottom: 0.5rem; font-size: 1rem;">Nomor Pesanan</h3>
+            <div style="font-size: 1.5rem; font-weight: 700; color: #2d3748; font-family: monospace;">{{ order.order_number }}</div>
+        </div>
+    </div>
+    
+    <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 2rem; align-items: start;">
+        
+        <!-- Left Column: Order Details -->
+        <div>
+            <!-- Order Items -->
+            <div class="card" style="margin-bottom: 2rem;">
+                <h3 class="card-title">
+                    <i class="fas fa-box"></i>
+                    Detail Pesanan ({{ order_items|length }} item)
+                </h3>
+                
+                <div style="margin-top: 1.5rem;">
+                    {% for order_item, product in order_items %}
+                    <div style="display: flex; gap: 1rem; padding: 1.5rem 0; border-bottom: 1px solid #e2e8f0;">
+                        <img src="{{ product.image_url }}" alt="{{ product.name }}" 
+                             style="width: 80px; height: 80px; object-fit: cover; border-radius: 12px; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);">
+                        <div style="flex: 1;">
+                            <h4 style="font-size: 1.1rem; font-weight: 600; margin-bottom: 0.5rem; color: #2d3748;">{{ product.name }}</h4>
+                            <p style="color: #718096; margin-bottom: 0.5rem;">{{ product.category }}</p>
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <div>
+                                    <span style="color: #4a5568; font-size: 0.9rem;">Qty: </span>
+                                    <span style="background: rgba(102, 126, 234, 0.1); color: #667eea; padding: 0.3rem 0.6rem; border-radius: 8px; font-weight: 600;">{{ order_item.quantity }}</span>
+                                </div>
+                                <div style="text-align: right;">
+                                    <div style="color: #718096; font-size: 0.9rem; text-decoration: line-through;">Rp {{ "{:,.0f}".format(order_item.price) }}</div>
+                                    <div style="color: #48bb78; font-weight: 700; font-size: 1.1rem;">Rp {{ "{:,.0f}".format(order_item.price * order_item.quantity) }}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            
+            <!-- Shipping Info -->
+            <div class="card" style="margin-bottom: 2rem;">
+                <h3 class="card-title">
+                    <i class="fas fa-truck"></i>
+                    Informasi Pengiriman
+                </h3>
+                
+                <div style="margin-top: 1.5rem;">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+                        <div>
+                            <h4 style="color: #4a5568; margin-bottom: 1rem; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.5px;">Alamat Tujuan</h4>
+                            <div style="background: #f7fafc; border-radius: 12px; padding: 1.5rem;">
+                                <h4 style="font-weight: 600; margin-bottom: 0.5rem; color: #2d3748;">{{ shipping_address.name }}</h4>
+                                <p style="color: #4a5568; margin-bottom: 0.3rem;">
+                                    <i class="fas fa-phone"></i> {{ shipping_address.phone }}
+                                </p>
+                                <p style="color: #4a5568; margin-bottom: 0.3rem; line-height: 1.5;">
+                                    <i class="fas fa-map-marker-alt"></i> {{ shipping_address.address }}
+                                </p>
+                                <p style="color: #718096; font-size: 0.9rem;">
+                                    {{ shipping_address.city }} {{ shipping_address.postal_code }}
+                                </p>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <h4 style="color: #4a5568; margin-bottom: 1rem; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.5px;">Kurir & Layanan</h4>
+                            <div style="background: #f7fafc; border-radius: 12px; padding: 1.5rem;">
+                                <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem;">
+                                    {% if order.courier == 'JNE' %}
+                                    <img src="https://upload.wikimedia.org/wikipedia/commons/9/92/New_Logo_JNE.png" 
+                                         style="width: 60px; height: 40px; object-fit: contain;">
+                                    {% elif order.courier == 'TIKI' %}
+                                    <div style="background: #ff6b35; color: white; width: 60px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 8px; font-weight: bold;">
+                                        TIKI
+                                    </div>
+                                    {% else %}
+                                    <div style="background: #1e40af; color: white; width: 60px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 8px; font-weight: bold; font-size: 0.8rem;">
+                                        SiCepat
+                                    </div>
+                                    {% endif %}
+                                    <div>
+                                        <h4 style="font-weight: 600; margin-bottom: 0.3rem;">{{ order.courier }} Regular</h4>
+                                        <p style="color: #718096; font-size: 0.9rem;">
+                                            {% if order.courier == 'JNE' %}2-3 hari kerja
+                                            {% elif order.courier == 'TIKI' %}3-4 hari kerja
+                                            {% else %}1-2 hari kerja{% endif %}
+                                        </p>
+                                    </div>
+                                </div>
+                                
+                                <div style="background: rgba(102, 126, 234, 0.1); border-radius: 8px; padding: 1rem;">
+                                    <p style="color: #667eea; font-weight: 600; margin-bottom: 0.3rem;">
+                                        <i class="fas fa-info-circle"></i> Status Pengiriman
+                                    </p>
+                                    <p style="color: #4a5568; font-size: 0.9rem;">
+                                        Pesanan sedang dikemas dan akan segera dikirim
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Tracking Timeline -->
+            <div class="card">
+                <h3 class="card-title">
+                    <i class="fas fa-route"></i>
+                    Status Pesanan
+                </h3>
+                
+                <div style="margin-top: 1.5rem;">
+                    <div style="position: relative; padding-left: 2rem;">
+                        <!-- Timeline Line -->
+                        <div style="position: absolute; left: 15px; top: 0; bottom: 0; width: 2px; background: #e2e8f0;"></div>
+                        
+                        <!-- Timeline Items -->
+                        <div style="position: relative; padding-bottom: 2rem;">
+                            <div style="position: absolute; left: -23px; width: 16px; height: 16px; background: #48bb78; border-radius: 50%; border: 3px solid white; box-shadow: 0 0 0 2px #48bb78;"></div>
+                            <div style="margin-left: 1rem;">
+                                <h4 style="color: #48bb78; font-weight: 600; margin-bottom: 0.3rem;">Pembayaran Berhasil</h4>
+                                <p style="color: #718096; font-size: 0.9rem;">{{ order.created_at.strftime('%d %b %Y, %H:%M') }}</p>
+                            </div>
+                        </div>
+                        
+                        <div style="position: relative; padding-bottom: 2rem;">
+                            <div style="position: absolute; left: -23px; width: 16px; height: 16px; background: #ed8936; border-radius: 50%; border: 3px solid white; box-shadow: 0 0 0 2px #ed8936;"></div>
+                            <div style="margin-left: 1rem;">
+                                <h4 style="color: #ed8936; font-weight: 600; margin-bottom: 0.3rem;">Sedang Dikemas</h4>
+                                <p style="color: #718096; font-size: 0.9rem;">Estimasi: 2-4 jam</p>
+                            </div>
+                        </div>
+                        
+                        <div style="position: relative; padding-bottom: 2rem;">
+                            <div style="position: absolute; left: -23px; width: 16px; height: 16px; background: #e2e8f0; border-radius: 50%; border: 3px solid white;"></div>
+                            <div style="margin-left: 1rem;">
+                                <h4 style="color: #a0aec0; font-weight: 600; margin-bottom: 0.3rem;">Dalam Pengiriman</h4>
+                                <p style="color: #718096; font-size: 0.9rem;">Akan diupdate segera</p>
+                            </div>
+                        </div>
+                        
+                        <div style="position: relative;">
+                            <div style="position: absolute; left: -23px; width: 16px; height: 16px; background: #e2e8f0; border-radius: 50%; border: 3px solid white;"></div>
+                            <div style="margin-left: 1rem;">
+                                <h4 style="color: #a0aec0; font-weight: 600; margin-bottom: 0.3rem;">Pesanan Tiba</h4>
+                                <p style="color: #718096; font-size: 0.9rem;">Estimasi: 
+                                    {% if order.courier == 'SiCepat' %}1-2 hari
+                                    {% elif order.courier == 'JNE' %}2-3 hari
+                                    {% else %}3-4 hari{% endif %}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Right Column: Order Summary -->
+        <div>
+            <div class="card" style="position: sticky; top: 2rem;">
+                <h3 class="card-title">
+                    <i class="fas fa-receipt"></i>
+                    Ringkasan Pembayaran
+                </h3>
+                
+                <div style="margin-top: 1.5rem;">
+                    {% set subtotal = order.total_amount + (order.total_amount * 0.02) - order.shipping_cost %}
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 0.8rem;">
+                        <span style="color: #718096;">Subtotal</span>
+                        <span style="font-weight: 600;">Rp {{ "{:,.0f}".format(subtotal) }}</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 0.8rem;">
+                        <span style="color: #718096;">Ongkos Kirim</span>
+                        <span style="font-weight: 600;">Rp {{ "{:,.0f}".format(order.shipping_cost) }}</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 0.8rem;">
+                        <span style="color: #718096;">Diskon Member (2%)</span>
+                        <span style="font-weight: 600; color: #48bb78;">-Rp {{ "{:,.0f}".format((subtotal + order.shipping_cost) * 0.02) }}</span>
+                    </div>
+                    <hr style="margin: 1rem 0;">
+                    <div style="display: flex; justify-content: space-between; font-size: 1.2rem; font-weight: 700;">
+                        <span>Total Dibayar</span>
+                        <span style="color: #667eea;">Rp {{ "{:,.0f}".format(order.total_amount) }}</span>
+                    </div>
+                    
+                    <div style="margin-top: 1.5rem; padding: 1rem; background: rgba(72, 187, 120, 0.1); border-radius: 12px;">
+                        <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">
+                            <i class="fas fa-wallet" style="color: #48bb78;"></i>
+                            <span style="color: #48bb78; font-weight: 600;">Dibayar dengan Saldo Pixzuuu</span>
+                        </div>
+                        <p style="color: #4a5568; font-size: 0.9rem;">
+                            Sisa saldo: <strong>Rp {{ "{:,.0f}".format(user.balance) }}</strong>
+                        </p>
+                    </div>
+                </div>
+                
+                <!-- Action Buttons -->
+                <div style="margin-top: 2rem;">
+                    <button onclick="window.print()" class="btn btn-secondary" 
+                            style="width: 100%; margin-bottom: 1rem; background: rgba(102, 126, 234, 0.1); color: #667eea; border: 1px solid rgba(102, 126, 234, 0.2);">
+                        <i class="fas fa-print"></i>
+                        Cetak Invoice
+                    </button>
+                    
+                    <a href="{{ url_for('shop') }}" class="btn btn-primary" 
+                       style="width: 100%; text-decoration: none; display: block; text-align: center;">
+                        <i class="fas fa-shopping-bag"></i>
+                        Belanja Lagi
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Customer Service -->
+    <div style="margin-top: 3rem; text-align: center;">
+        <div class="card" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+            <h3 style="color: white; margin-bottom: 1rem;">
+                <i class="fas fa-headset"></i>
+                Butuh Bantuan?
+            </h3>
+            <p style="color: rgba(255, 255, 255, 0.9); margin-bottom: 1.5rem;">
+                Tim customer service kami siap membantu 24/7
+            </p>
+            <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+                <a href="#" class="btn" style="background: rgba(255, 255, 255, 0.2); color: white; text-decoration: none;">
+                    <i class="fab fa-whatsapp"></i>
+                    WhatsApp
+                </a>
+                <a href="#" class="btn" style="background: rgba(255, 255, 255, 0.2); color: white; text-decoration: none;">
+                    <i class="fas fa-envelope"></i>
+                    Email
+                </a>
+                <a href="#" class="btn" style="background: rgba(255, 255, 255, 0.2); color: white; text-decoration: none;">
+                    <i class="fas fa-phone"></i>
+                    Telepon
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+@keyframes bounce {
+    0%, 20%, 50%, 80%, 100% {
+        transform: translateY(0);
+    }
+    40% {
+        transform: translateY(-10px);
+    }
+    60% {
+        transform: translateY(-5px);
+    }
+}
+
+@media print {
+    .nav-container,
+    .btn,
+    .dashboard-header {
+        display: none !important;
+    }
+    
+    .dashboard-container {
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+}
+
+@media (max-width: 768px) {
+    .dashboard-container > div:nth-child(2) {
+        grid-template-columns: 1fr !important;
+    }
+    
+    .card {
+        position: static !important;
+    }
+}
+</style>
+{% endblock %}

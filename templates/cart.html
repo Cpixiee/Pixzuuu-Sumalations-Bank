@@ -1,0 +1,251 @@
+{% extends "base.html" %}
+
+{% block title %}Keranjang Belanja - Pixzuuu Bank{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div class="dashboard-header">
+        <h1 class="dashboard-title">
+            <i class="fas fa-shopping-cart"></i>
+            Keranjang Belanja
+        </h1>
+        <p class="dashboard-subtitle">Review dan checkout produk pilihan Anda</p>
+        
+        <div style="margin-top: 1rem; background: rgba(255, 255, 255, 0.2); backdrop-filter: blur(10px); border-radius: 12px; padding: 1rem; display: inline-block;">
+            <i class="fas fa-wallet"></i>
+            Saldo Anda: <strong>Rp {{ "{:,.0f}".format(user.balance) }}</strong>
+        </div>
+    </div>
+    
+    {% if cart_items %}
+    <div style="display: grid; grid-template-columns: 1fr 400px; gap: 2rem; align-items: start;">
+        <!-- Cart Items -->
+        <div class="card">
+            <h3 class="card-title">
+                <i class="fas fa-list"></i>
+                Item di Keranjang ({{ cart_items|length }})
+            </h3>
+            
+            {% for cart_item, product in cart_items %}
+            <div style="display: flex; gap: 1rem; padding: 1.5rem 0; border-bottom: 1px solid #e2e8f0; align-items: center;">
+                <!-- Product Image -->
+                <div style="flex-shrink: 0;">
+                    <img src="{{ product.image_url }}" alt="{{ product.name }}" 
+                         style="width: 80px; height: 80px; object-fit: cover; border-radius: 8px;"
+                         onerror="this.src='https://via.placeholder.com/80x80/667eea/ffffff?text={{ product.name[:2] }}'">
+                </div>
+                
+                <!-- Product Info -->
+                <div style="flex: 1;">
+                    <h4 style="font-size: 1.1rem; font-weight: 600; margin-bottom: 0.5rem; color: #2d3748;">
+                        {{ product.name }}
+                    </h4>
+                    <p style="color: #718096; font-size: 0.9rem; margin-bottom: 0.5rem;">
+                        {{ product.description[:80] }}...
+                    </p>
+                    <div style="display: flex; align-items: center; gap: 0.5rem;">
+                        <div style="color: #ffd700; font-size: 0.9rem;">
+                            {% for i in range(5) %}
+                                {% if i < product.rating|int %}
+                                    <i class="fas fa-star"></i>
+                                {% else %}
+                                    <i class="far fa-star"></i>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                        <span style="color: #718096; font-size: 0.8rem;">({{ product.reviews_count }})</span>
+                    </div>
+                </div>
+                
+                <!-- Quantity Controls -->
+                <div style="display: flex; align-items: center; gap: 1rem;">
+                    <div style="display: flex; align-items: center; background: #f7fafc; border-radius: 8px; padding: 0.5rem;">
+                        <button onclick="updateQuantity({{ cart_item.id }}, {{ cart_item.quantity - 1 }})" 
+                                style="background: none; border: none; color: #667eea; font-size: 1.2rem; cursor: pointer; padding: 0.25rem;">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                        <span style="margin: 0 1rem; font-weight: 600; min-width: 30px; text-align: center;">{{ cart_item.quantity }}</span>
+                        <button onclick="updateQuantity({{ cart_item.id }}, {{ cart_item.quantity + 1 }})" 
+                                style="background: none; border: none; color: #667eea; font-size: 1.2rem; cursor: pointer; padding: 0.25rem;">
+                            <i class="fas fa-plus"></i>
+                        </button>
+                    </div>
+                    
+                    <!-- Price -->
+                    <div style="text-align: right; min-width: 120px;">
+                        <div style="font-size: 1.1rem; font-weight: 700; color: #667eea;">
+                            Rp {{ "{:,.0f}".format(product.price * cart_item.quantity) }}
+                        </div>
+                        <div style="font-size: 0.8rem; color: #718096;">
+                            @Rp {{ "{:,.0f}".format(product.price) }}
+                        </div>
+                    </div>
+                    
+                    <!-- Remove Button -->
+                    <button onclick="removeItem({{ cart_item.id }})" 
+                            style="background: none; border: none; color: #e53e3e; font-size: 1.2rem; cursor: pointer; padding: 0.5rem;"
+                            title="Hapus dari keranjang">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+            </div>
+            {% endfor %}
+            
+            <!-- Continue Shopping -->
+            <div style="padding: 1.5rem 0; text-align: center;">
+                <a href="{{ url_for('shop') }}" style="color: #667eea; text-decoration: none; font-weight: 500;">
+                    <i class="fas fa-arrow-left"></i> Lanjut Belanja
+                </a>
+            </div>
+        </div>
+        
+        <!-- Order Summary -->
+        <div class="card" style="position: sticky; top: 100px;">
+            <h3 class="card-title">
+                <i class="fas fa-receipt"></i>
+                Ringkasan Pesanan
+            </h3>
+            
+            <div style="margin: 1.5rem 0;">
+                <!-- Subtotal -->
+                <div style="display: flex; justify-content: space-between; margin-bottom: 1rem; padding-bottom: 0.5rem;">
+                    <span>Subtotal ({{ cart_items|length }} item)</span>
+                    <span style="font-weight: 600;">Rp {{ "{:,.0f}".format(total) }}</span>
+                </div>
+                
+                <!-- Shipping -->
+                <div style="display: flex; justify-content: space-between; margin-bottom: 1rem; padding-bottom: 0.5rem;">
+                    <span>Ongkir</span>
+                    <span style="color: #48bb78; font-weight: 600;">GRATIS</span>
+                </div>
+                
+                <!-- Discount -->
+                <div style="display: flex; justify-content: space-between; margin-bottom: 1rem; padding-bottom: 0.5rem;">
+                    <span>Diskon Member Premium</span>
+                    <span style="color: #48bb78; font-weight: 600;">-Rp {{ "{:,.0f}".format(total * 0.02) }}</span>
+                </div>
+                
+                <hr style="border: none; height: 1px; background: #e2e8f0; margin: 1rem 0;">
+                
+                <!-- Total -->
+                <div style="display: flex; justify-content: space-between; font-size: 1.2rem; font-weight: 700; color: #2d3748;">
+                    <span>Total</span>
+                    <span>Rp {{ "{:,.0f}".format(total * 0.98) }}</span>
+                </div>
+            </div>
+            
+            <!-- Checkout Button -->
+            {% if user.balance >= (total * 0.98) %}
+                <a href="{{ url_for('checkout') }}" class="btn btn-primary" style="width: 100%; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 1rem; font-size: 1.1rem;">
+                    <i class="fas fa-credit-card"></i>
+                    Checkout Sekarang
+                </a>
+            {% else %}
+                <div style="text-align: center; margin-bottom: 1rem;">
+                    <p style="color: #e53e3e; font-weight: 600; margin-bottom: 1rem;">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        Saldo tidak mencukupi
+                    </p>
+                    <p style="color: #718096; font-size: 0.9rem; margin-bottom: 1rem;">
+                        Kurang: Rp {{ "{:,.0f}".format((total * 0.98) - user.balance) }}
+                    </p>
+                    <a href="{{ url_for('dashboard') }}" class="btn btn-secondary" style="width: 100%; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 1rem;">
+                        <i class="fas fa-wallet"></i>
+                        Top-up Saldo
+                    </a>
+                </div>
+            {% endif %}
+            
+            <!-- Payment Methods -->
+            <div style="margin-top: 1.5rem; padding: 1rem; background: #f7fafc; border-radius: 8px;">
+                <h4 style="font-size: 0.9rem; font-weight: 600; margin-bottom: 0.75rem; color: #4a5568;">
+                    <i class="fas fa-shield-alt"></i> Pembayaran Aman
+                </h4>
+                <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+                    <div style="background: white; padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.8rem; font-weight: 600; color: #667eea;">
+                        <i class="fas fa-credit-card"></i> Pixzuuu Card
+                    </div>
+                    <div style="background: white; padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.8rem; font-weight: 600; color: #48bb78;">
+                        <i class="fas fa-lock"></i> SSL Encrypted
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    {% else %}
+    <!-- Empty Cart -->
+    <div class="card" style="text-align: center; padding: 4rem 2rem;">
+        <i class="fas fa-shopping-cart" style="font-size: 5rem; color: #e2e8f0; margin-bottom: 2rem;"></i>
+        <h3 style="font-size: 1.5rem; margin-bottom: 1rem; color: #4a5568;">Keranjang Anda Kosong</h3>
+        <p style="color: #718096; margin-bottom: 2rem; font-size: 1.1rem;">
+            Belum ada produk yang ditambahkan ke keranjang.<br>
+            Yuk, mulai belanja produk premium di Pixzuuu Store!
+        </p>
+        
+        <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+            <a href="{{ url_for('shop') }}" class="btn btn-primary" style="text-decoration: none;">
+                <i class="fas fa-shopping-bag"></i>
+                Mulai Belanja
+            </a>
+            <a href="{{ url_for('wishlist') }}" class="btn btn-secondary" style="text-decoration: none; background: rgba(102, 126, 234, 0.1); color: #667eea;">
+                <i class="fas fa-heart"></i>
+                Lihat Wishlist
+            </a>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+function updateQuantity(itemId, newQuantity) {
+    if (newQuantity < 1) {
+        if (confirm('Hapus item ini dari keranjang?')) {
+            window.location.href = `/remove_from_cart/${itemId}`;
+        }
+        return;
+    }
+    
+    window.location.href = `/update_cart/${itemId}/${newQuantity}`;
+}
+
+function removeItem(itemId) {
+    if (confirm('Yakin ingin menghapus item ini dari keranjang?')) {
+        window.location.href = `/remove_from_cart/${itemId}`;
+    }
+}
+
+// Add loading states
+document.addEventListener('DOMContentLoaded', function() {
+    const buttons = document.querySelectorAll('button[onclick], a[href*="checkout"]');
+    
+    buttons.forEach(button => {
+        button.addEventListener('click', function(e) {
+            if (this.onclick || this.href.includes('checkout')) {
+                const originalText = this.innerHTML;
+                this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Memproses...';
+                this.style.pointerEvents = 'none';
+                
+                // Re-enable after 3 seconds as fallback
+                setTimeout(() => {
+                    this.innerHTML = originalText;
+                    this.style.pointerEvents = 'auto';
+                }, 3000);
+            }
+        });
+    });
+});
+</script>
+
+<style>
+@media (max-width: 768px) {
+    .dashboard-container > div:first-of-type {
+        grid-template-columns: 1fr !important;
+    }
+    
+    .card:last-of-type {
+        position: static !important;
+    }
+}
+</style>
+{% endblock %}

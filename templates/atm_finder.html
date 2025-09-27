@@ -1,0 +1,269 @@
+{% extends "base.html" %}
+
+{% block title %}Lokasi ATM - Pixzuuu Bank{% endblock %}
+
+{% block extra_head %}
+<!-- Leaflet Maps -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div class="dashboard-header">
+        <h1 class="dashboard-title">
+            <i class="fas fa-map-marker-alt"></i>
+            Lokasi ATM Pixzuuu
+        </h1>
+        <p class="dashboard-subtitle">Temukan ATM Pixzuuu terdekat untuk setor dan tarik tunai</p>
+    </div>
+    
+    <!-- Map and ATM List -->
+    <div style="display: grid; grid-template-columns: 1fr 400px; gap: 2rem; margin-bottom: 2rem;">
+        <!-- Interactive Map -->
+        <div class="card" style="padding: 0; overflow: hidden; height: 500px;">
+            <div id="map" style="height: 100%; width: 100%; border-radius: 20px;"></div>
+        </div>
+        
+        <!-- ATM List -->
+        <div class="card" style="height: 500px; overflow-y: auto;">
+            <h3 class="card-title">
+                <i class="fas fa-list"></i>
+                Daftar ATM ({{ atm_locations|length }})
+            </h3>
+            
+            <div style="margin-bottom: 1rem;">
+                <input type="text" id="searchATM" placeholder="Cari berdasarkan kota atau nama..." 
+                       style="width: 100%; padding: 0.75rem; border: 2px solid #e2e8f0; border-radius: 8px; font-size: 1rem;">
+            </div>
+            
+            <div id="atmList">
+                {% for atm in atm_locations %}
+                <div class="atm-item" data-city="{{ atm.city.lower() }}" data-name="{{ atm.name.lower() }}" 
+                     onclick="focusATM({{ atm.lat }}, {{ atm.lng }}, '{{ atm.name }}')" 
+                     style="padding: 1rem; border-bottom: 1px solid #e2e8f0; cursor: pointer; transition: all 0.3s ease;">
+                    <div style="display: flex; align-items: start; gap: 1rem;">
+                        <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                            <i class="fas fa-university" style="color: white; font-size: 1.2rem;"></i>
+                        </div>
+                        <div style="flex: 1;">
+                            <h4 style="font-size: 1rem; font-weight: 600; margin-bottom: 0.3rem; color: #2d3748;">{{ atm.name }}</h4>
+                            <p style="color: #718096; font-size: 0.9rem; margin-bottom: 0.3rem;">{{ atm.address }}</p>
+                            <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                <span style="background: rgba(72, 187, 120, 0.1); color: #48bb78; padding: 0.2rem 0.5rem; border-radius: 10px; font-size: 0.8rem; font-weight: 600;">{{ atm.city }}</span>
+                                <span style="background: rgba(102, 126, 234, 0.1); color: #667eea; padding: 0.2rem 0.5rem; border-radius: 10px; font-size: 0.8rem; font-weight: 600;">24/7</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- ATM Services -->
+    <div class="card">
+        <h3 class="card-title">
+            <i class="fas fa-cogs"></i>
+            Layanan ATM Pixzuuu
+        </h3>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 2rem; margin-top: 2rem;">
+            <div style="text-align: center; padding: 1.5rem; background: #f7fafc; border-radius: 12px;">
+                <i class="fas fa-money-bill-wave" style="font-size: 3rem; color: #48bb78; margin-bottom: 1rem;"></i>
+                <h4 style="color: #2d3748; margin-bottom: 0.5rem;">Setor Tunai</h4>
+                <p style="color: #718096; font-size: 0.9rem;">Setor uang tunai langsung ke rekening Pixzuuu</p>
+                <div style="margin-top: 0.5rem; color: #48bb78; font-weight: 600;">Min: Rp 50.000</div>
+            </div>
+            
+            <div style="text-align: center; padding: 1.5rem; background: #f7fafc; border-radius: 12px;">
+                <i class="fas fa-hand-holding-usd" style="font-size: 3rem; color: #e53e3e; margin-bottom: 1rem;"></i>
+                <h4 style="color: #2d3748; margin-bottom: 0.5rem;">Tarik Tunai</h4>
+                <p style="color: #718096; font-size: 0.9rem;">Ambil uang tunai dengan kartu Pixzuuu</p>
+                <div style="margin-top: 0.5rem; color: #e53e3e; font-weight: 600;">Limit: Rp 20.000.000/hari</div>
+            </div>
+            
+            <div style="text-align: center; padding: 1.5rem; background: #f7fafc; border-radius: 12px;">
+                <i class="fas fa-receipt" style="font-size: 3rem; color: #667eea; margin-bottom: 1rem;"></i>
+                <h4 style="color: #2d3748; margin-bottom: 0.5rem;">Cek Saldo</h4>
+                <p style="color: #718096; font-size: 0.9rem;">Lihat saldo dan mutasi rekening terbaru</p>
+                <div style="margin-top: 0.5rem; color: #667eea; font-weight: 600;">Gratis</div>
+            </div>
+            
+            <div style="text-align: center; padding: 1.5rem; background: #f7fafc; border-radius: 12px;">
+                <i class="fas fa-exchange-alt" style="font-size: 3rem; color: #ed8936; margin-bottom: 1rem;"></i>
+                <h4 style="color: #2d3748; margin-bottom: 0.5rem;">Transfer</h4>
+                <p style="color: #718096; font-size: 0.9rem;">Transfer ke rekening Pixzuuu atau bank lain</p>
+                <div style="margin-top: 0.5rem; color: #ed8936; font-weight: 600;">Biaya: Rp 2.500</div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Quick Actions -->
+    <div style="text-align: center; margin-top: 2rem;">
+        <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+            <a href="{{ url_for('deposit') }}" class="btn btn-primary" style="text-decoration: none;">
+                <i class="fas fa-plus-circle"></i>
+                Setor Saldo
+            </a>
+            <a href="{{ url_for('withdraw') }}" class="btn btn-secondary" style="background: rgba(229, 62, 62, 0.1); color: #e53e3e; border: 1px solid rgba(229, 62, 62, 0.2); text-decoration: none;">
+                <i class="fas fa-minus-circle"></i>
+                Tarik Saldo
+            </a>
+            <a href="{{ url_for('banking') }}" class="btn btn-secondary" style="background: rgba(255, 255, 255, 0.2); color: white; text-decoration: none;">
+                <i class="fas fa-arrow-left"></i>
+                Kembali ke Banking
+            </a>
+        </div>
+    </div>
+</div>
+
+<script>
+let map;
+let markers = [];
+
+// ATM locations data
+const atmLocations = [
+    {% for atm in atm_locations %}
+    {
+        id: {{ atm.id }},
+        name: "{{ atm.name }}",
+        address: "{{ atm.address }}",
+        city: "{{ atm.city }}",
+        lat: {{ atm.lat }},
+        lng: {{ atm.lng }}
+    },
+    {% endfor %}
+];
+
+// Initialize map
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialize map centered on Jakarta
+    map = L.map('map').setView([-6.2088, 106.8456], 11);
+    
+    // Add tile layer
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© OpenStreetMap contributors'
+    }).addTo(map);
+    
+    // Add markers for each ATM
+    atmLocations.forEach(atm => {
+        const marker = L.marker([atm.lat, atm.lng])
+            .addTo(map)
+            .bindPopup(`
+                <div style="text-align: center; padding: 1rem;">
+                    <h4 style="color: #2d3748; margin-bottom: 0.5rem;">${atm.name}</h4>
+                    <p style="color: #718096; margin-bottom: 1rem;">${atm.address}</p>
+                    <div style="display: flex; gap: 0.5rem; justify-content: center;">
+                        <span style="background: #48bb78; color: white; padding: 0.3rem 0.6rem; border-radius: 10px; font-size: 0.8rem;">24/7</span>
+                        <span style="background: #667eea; color: white; padding: 0.3rem 0.6rem; border-radius: 10px; font-size: 0.8rem;">${atm.city}</span>
+                    </div>
+                </div>
+            `);
+        markers.push(marker);
+    });
+    
+    // Search functionality
+    const searchInput = document.getElementById('searchATM');
+    searchInput.addEventListener('input', function() {
+        const searchTerm = this.value.toLowerCase();
+        const atmItems = document.querySelectorAll('.atm-item');
+        
+        atmItems.forEach(item => {
+            const city = item.dataset.city;
+            const name = item.dataset.name;
+            
+            if (city.includes(searchTerm) || name.includes(searchTerm)) {
+                item.style.display = 'block';
+            } else {
+                item.style.display = 'none';
+            }
+        });
+    });
+});
+
+function focusATM(lat, lng, name) {
+    map.setView([lat, lng], 15);
+    
+    // Find and open popup for this ATM
+    markers.forEach(marker => {
+        const popup = marker.getPopup();
+        if (popup && popup.getContent().includes(name)) {
+            marker.openPopup();
+        }
+    });
+    
+    // Highlight selected ATM in list
+    const atmItems = document.querySelectorAll('.atm-item');
+    atmItems.forEach(item => {
+        item.style.background = '';
+        item.style.boxShadow = '';
+    });
+    
+    event.currentTarget.style.background = 'rgba(102, 126, 234, 0.1)';
+    event.currentTarget.style.boxShadow = '0 4px 12px rgba(102, 126, 234, 0.2)';
+}
+
+// Get user location
+function getUserLocation() {
+    if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(function(position) {
+            const userLat = position.coords.latitude;
+            const userLng = position.coords.longitude;
+            
+            // Add user location marker
+            const userIcon = L.icon({
+                iconUrl: 'data:image/svg+xml;base64,' + btoa(`
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="#e53e3e">
+                        <circle cx="12" cy="12" r="8"/>
+                        <circle cx="12" cy="12" r="3" fill="white"/>
+                    </svg>
+                `),
+                iconSize: [24, 24],
+                iconAnchor: [12, 12]
+            });
+            
+            L.marker([userLat, userLng], {icon: userIcon})
+                .addTo(map)
+                .bindPopup('<div style="text-align: center;"><strong>Lokasi Anda</strong></div>');
+            
+            // Center map on user location
+            map.setView([userLat, userLng], 13);
+        });
+    }
+}
+
+// Try to get user location on load
+setTimeout(getUserLocation, 1000);
+</script>
+
+<style>
+.atm-item:hover {
+    background: rgba(102, 126, 234, 0.05) !important;
+    transform: translateX(5px);
+}
+
+.leaflet-popup-content {
+    margin: 0 !important;
+}
+
+.leaflet-popup-content-wrapper {
+    border-radius: 12px !important;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2) !important;
+}
+
+@media (max-width: 768px) {
+    .dashboard-container > div:first-of-type {
+        grid-template-columns: 1fr !important;
+    }
+    
+    .card:first-of-type {
+        height: 300px !important;
+    }
+    
+    .card:last-of-type {
+        height: auto !important;
+        max-height: 400px;
+    }
+}
+</style>
+{% endblock %}
